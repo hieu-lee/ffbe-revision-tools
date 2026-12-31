@@ -85,12 +85,12 @@ export class Library {
   }
 
   /** Every dimension of one form with its place among the units that are out: {dims: {key: entry + r, tie}, form, unit, why}. A unit of the
-   *  next two patches gets the place it would take. `why` tells why a form has no places. */
+   *  next two months gets the place it would take. `why` tells why a form has no places. */
   async places(id, stars = 0) {
     const [unit, ranks] = await Promise.all([this.get(`units/${id}.json`), this.ranks(), this.load()]);
     const row = this.units.get(id), form = formOf(unit, stars || row.max), dims = {};
     const why = form.late ? 'its numbers will not stay' : form.s !== formOf(unit, row.max).s ? 'only the highest form that a unit has now or comes out with is ranked' :
-      row.placeAll ? '' : row.st === 'files' ? 'it has no release date' : 'it is ranked when it is out, or when one of the next two patches brings it as a new unit';
+      row.placeAll ? '' : row.st === 'files' ? 'it has no release date' : 'it is ranked when it is out, or from two months before a patch brings it as a new unit';
     for (const key of Object.keys(this.index.dims)) {
       const e = form.dims[key];
       if (!e) continue;

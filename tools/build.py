@@ -4,6 +4,7 @@ docs/data/index.json, ranks.json (units that are out), ranks-all.json (with the 
 usage: python3 tools/build.py"""
 import json
 import re
+from calendar import monthrange
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -12,7 +13,7 @@ from dims import DIMS, GROUPS, MAIN
 from effects import STATES
 
 ROOT = Path(__file__).parent.parent
-NEAR = 2  # the ranking with planned units looks so many patches ahead
+NEAR = 2  # the ranking with planned units looks so many months ahead
 POINTS = {1: 10, 2: 8, 3: 6, 4: 4, 5: 4, 6: 2, 7: 2, 8: 2, 9: 2, 10: 2}
 TARGET = {'self': 'itself', 'ally': 'one ally', 'other ally': 'another ally', 'allies': 'all allies', 'other allies': 'all other allies', 'everyone': 'everyone',
           'enemy': 'one enemy', 'enemies': 'all enemies', 'random enemy': 'enemies at random', 'random ally': 'a random ally'}
@@ -200,6 +201,13 @@ def highlights(dims):
 
 # ---------- all together ----------
 
+def months_after(day, months):
+    """The same day some months later, or the last one of that month: "2026-12-31" and 2 give "2027-02-28"."""
+    year, month, date_ = (int(x) for x in day.split('-'))
+    year, month = year + (month - 1 + months) // 12, (month - 1 + months) % 12 + 1
+    return f'{year}-{month:02}-{min(date_, monthrange(year, month)[1]):02}'
+
+
 def site(units, status, history, tables):
     """{file name: content}"""
     find = finder(units)
@@ -218,7 +226,9 @@ def site(units, status, history, tables):
     recent = (date.fromisoformat(status['day']) - timedelta(days=7)).isoformat()  # a patch can be some days late
     missing = lambda p: any(i not in status['units'] for i in p['units']) or any(i in status['units'] and s > most(i) for i, s in p['stars'])
     coming = [p for p in schedule if p['date'] > status['day'] or p['date'] >= recent[:len(p['date'])] and missing(p)]
-    near = {i: form(units[i], most(i)) for p in coming[:NEAR] for i in p['units'] if i not in status['units']}
+    limit = months_after(status['day'], NEAR)
+    window = [p for p in coming if p['date'] <= limit[:len(p['date'])]]
+    near = {i: form(units[i], most(i)) for p in window for i in p['units'] if i not in status['units']}
     both = now | {i: f['dims'] for i, f in near.items() if not f.get('late')}
     tables_now, tables_all = ranks(now), ranks(both)
     score_now, score_all = ({i: points_.get(i, 0) for i in pool} for points_, pool in ((points(tables_now), now), (points(tables_all), both)))
@@ -276,7 +286,7 @@ def site(units, status, history, tables):
     latest = max((r['since'] for r in rows if r['st'] == 'now'), default='')
     new = {**base, 'latest': latest, 'units': [brief(r['id']) for r in rows if r['st'] == 'now' and r['since'] == latest],
            'history': history[:200],
-           'next': [{**p, 'units': [brief(i) for i in p['units']]} for p in coming[:4]]}
+           'next': [{**p, 'units': [brief(i) for i in p['units']]} for p in coming[:max(4, len(window))]]}
     return {'index.json': index, 'ranks.json': {**base, 'dims': tables_now}, 'ranks-all.json': {**base, 'dims': tables_all}, 'new.json': new,
             'chains.json': {**base, 'patterns': chains(units, [*released, *soon])}}
 

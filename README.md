@@ -9,7 +9,7 @@ Every unit of [FFBE ReVision](https://jeu.ffberevival.fr/?lang=en), the online f
 - **Compare**: up to six units side by side.
 - **For language models**: WebMCP tools in the page, plain JSON at stable addresses, and [llms.txt](https://hieu-lee.github.io/ffbe-revision-tools/llms.txt).
 
-Ranked are the units that are out, in the highest form they have today, and on request the units of the next two patches in the form they come out with. The window moves with the schedule, and an awakening counts once it is out.
+Ranked are the units that are out, in the highest form they have today, and on request the units of the next two months in the form they come out with. The window moves by itself, and an awakening counts once it is out.
 
 How ranks, uptime and damage are calculated is told on the page [How it works](https://hieu-lee.github.io/ffbe-revision-tools/#/about).
 

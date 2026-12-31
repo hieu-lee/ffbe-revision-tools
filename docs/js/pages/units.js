@@ -32,7 +32,7 @@ export default async function ({ query }) {
       await draw();
       table.querySelector(`[data-key="${k}"]`)?.focus();
     } }, text));
-    const rule = { soon: 'Planned units of the next two patches are ranked, with the form they come out with.', files: 'Units without a date are not ranked.', any: 'Ranked are the units that are out or come with the next two patches.' }[f.st];
+    const rule = { soon: 'Planned units of the next two months are ranked, with the form they come out with.', files: 'Units without a date are not ranked.', any: 'Ranked are the units that are out or come in the next two months.' }[f.st];
     count.textContent = [`${plural(rows.length, 'unit')}.`, rule, rows.some(u => overall(u) === Infinity) && '"yes" means that a unit without a rank has it; its page has the value.'].filter(Boolean).join(' ');
     table.replaceChildren(...[h('table', null, h('thead', null, h('tr', null, head('name', 'Unit'), head('', 'Overall'), keys.map(k => head(k, dims[k].n)))),
       h('tbody', null, rows.slice(0, most).map(u => h('tr', null,

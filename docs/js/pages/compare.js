@@ -28,7 +28,7 @@ export default async function ({ query }) {
       h('button', { type: 'button', class: 'remove', 'aria-label': `Remove ${u.n}`, onclick: async () => { await change(chosen.filter(i => i !== u.id)); add.focus(); } }, 'Remove'))))), h('tbody', null, rows))));
   });
   await draw();
-  return h('div', { class: 'wide' }, h('h1', null, 'Compare units'), h('p', { class: 'intro' }, 'Ranks are places among the units that are out. A planned unit of the next two patches shows the place it would take. Other units show their values without ranks.'),
+  return h('div', { class: 'wide' }, h('h1', null, 'Compare units'), h('p', { class: 'intro' }, 'Ranks are places among the units that are out. A planned unit of the next two months shows the place it would take. Other units show their values without ranks.'),
     h('form', { class: 'filters', onsubmit: async event => {
       event.preventDefault();
       const u = await library.find(add.value);

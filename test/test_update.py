@@ -212,29 +212,38 @@ class Site(unittest.TestCase):
         ids = {e['id'] for table in files['ranks-all.json']['dims'].values() for e in table}
         self.assertEqual(ranked, {n for n, u in rows.items() if u['id'] in ids and u['st'] != 'now'}, 'places, points and tables tell the same')
         self.assertTrue(all(('top' in u) == (n in ranked) for n, u in rows.items() if u['st'] == 'soon'))
+        self.next = files['new.json']['next'][0]['date']
+        told = {u['id'] for p in files['new.json']['next'] for u in p['units']}
+        self.assertTrue(all(rows[n]['id'] in told for n in ranked), 'the news name every unit that is ranked ahead')
         self.breaks = {e['id']: e['v'] for e in files['ranks-all.json']['dims']['break_def']}
         return rows, ranked
 
-    SECOND, THIRD = {'Hayate', 'Locke', 'Artemios'}, {'Samatha', 'Lenna (FFV)', 'Warrior of Light', 'Tellah'}
+    def test_two_months_later(self):
+        for day, limit in (('2027-01-01', '2027-03-01'), ('2026-12-31', '2027-02-28'), ('2027-12-31', '2028-02-29'), ('2027-11-15', '2028-01-15')):
+            self.assertEqual(build.months_after(day, 2), limit)
 
-    def test_planned_units_are_ranked_two_patches_ahead_with_the_form_they_come_out_with(self):
+    def test_planned_units_are_ranked_two_months_ahead_with_the_form_they_come_out_with(self):
         rows, ranked = self.planned('2026-12-31')
-        self.assertEqual(ranked, self.SECOND | self.THIRD)
+        self.assertEqual({rows[n]['date'] for n in ranked}, {'2027-01-02', '2027-01-16', '2027-01-30', '2027-02-13', '2027-02-27'})
+        self.assertTrue({'Hayate', 'Ling', 'Marie', 'Cupid Luna'} <= ranked and not {'Fryevia', 'Amarant'} & ranked, 'one is too far away, one has late numbers')
         light = rows['Warrior of Light']
         self.assertEqual((light['max'], light['next'], self.breaks[light['id']]), (5, [[6, '2028-02-12']], 30), 'his 6★ form would break 45%')
-        self.assertEqual((rows['Ling']['date'], len(rows['Ling']['hl']) > 0), ('2027-01-30', True), 'one that is far away keeps its data')
+        self.assertEqual((rows['Fryevia']['date'], len(rows['Fryevia']['hl']) > 0), ('2027-03-27', True), 'one that is far away keeps its data')
 
-    def test_the_window_moves_when_a_patch_is_out_and_waits_for_a_late_one(self):
-        self.assertEqual(self.planned('2027-01-02')[1], self.SECOND | self.THIRD, 'on its day the patch is not out yet')
-        self.assertEqual(self.planned('2027-01-09')[1], self.SECOND | self.THIRD, 'a week late')
-        ranked = self.planned('2027-01-02', ['2027-01-02'])[1]
-        self.assertTrue(self.THIRD | {'Ling'} <= ranked and not self.SECOND & ranked and 'Marie' not in ranked, ranked)
+    def test_the_window_moves_every_day_and_keeps_a_late_patch(self):
+        self.assertNotIn('Fryevia', self.planned('2027-01-26')[1])
+        self.assertIn('Fryevia', self.planned('2027-01-27')[1])
+        self.assertIn('Hayate', self.planned('2027-01-02')[1], 'on its day the patch is not out yet')
+        self.assertIn('Hayate', self.planned('2027-01-09')[1], 'a week late')
+        self.assertNotIn('Hayate', self.planned('2027-01-10')[1], 'nobody knows when it comes')
+        rows, ranked = self.planned('2027-01-09', ['2027-01-02'])
+        self.assertEqual((rows['Hayate']['st'], 'Hayate' in ranked, 'placeAll' in rows['Hayate']), ('now', False, True))
 
-    def test_an_awakening_of_a_unit_that_is_not_out_holds_no_patch_back(self):
+    def test_a_patch_is_over_though_it_awakens_a_unit_that_is_not_out(self):
         out = [p['date'] for p in self.status['schedule'] if p['date'] <= '2028-01-29']
-        rows, ranked = self.planned('2028-01-31', out, {'Tilith': 6})
+        rows = self.planned('2028-01-31', out, {'Tilith': 6})[0]
         self.assertEqual((rows['Maxwell']['st'], rows['Maxwell']['next']), ('soon', [[6, '2028-01-29']]))
-        self.assertEqual({rows[n]['date'] for n in ranked}, {'2028-02-12', '2028-02-26'})
+        self.assertEqual(self.next, '2028-02-12')
 
     def test_numbers_that_will_not_stay_are_not_ranked_in_the_window(self):
         rows, ranked = self.planned('2027-03-01', [p['date'] for p in self.status['schedule'] if p['date'] < '2027-03-01'])

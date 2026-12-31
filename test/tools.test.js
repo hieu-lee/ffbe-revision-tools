@@ -142,8 +142,8 @@ test('a unit whose numbers will not stay is not ranked', async () => {
   assert.ok(!early.warning && early.not_ranked, 'its 5★ form has early numbers');
 });
 
-test('what is not out within two patches has values without places', async () => {
-  for (const input of [{ unit: 'Ling' }, { unit: 'Warrior of Light', stars: 6 }, { unit: 'Vaan', stars: 6 }]) {
+test('what is not out within two months has values without places', async () => {
+  for (const input of [{ unit: 'Fryevia' }, { unit: 'Warrior of Light', stars: 6 }, { unit: 'Vaan', stars: 6 }]) {
     const got = await call('get_unit', { ...input, detail: 'full' });
     assert.ok(got.not_ranked && !got.ranked_among && Object.values(got.ranks).length > 10 && !Object.values(got.ranks).some(x => x.startsWith('#')), JSON.stringify(input));
   }
@@ -151,10 +151,10 @@ test('what is not out within two patches has values without places', async () =>
   assert.match(short.ranks.break_def, /^45%, /, 'the values of the form that was asked for');
   const undated = await call('get_unit', { unit: index.units.find(u => u.st === 'files' && !u.late).id });
   assert.ok(/no release date/.test(undated.not_ranked) && Object.values(undated.ranks).length && !Object.values(undated.ranks).some(x => x.startsWith('#')));
-  const { units } = await call('compare_units', { units: ['Ling', 'Vaan', 'Warrior of Light'] });
+  const { units } = await call('compare_units', { units: ['Fryevia', 'Vaan', 'Ling'] });
   assert.deepEqual(units.map(u => Boolean(u.not_ranked)), [true, false, false]);
-  const { next } = await call('new_units', { patches: 4 });
-  assert.deepEqual(next.map(p => p.units.every(u => u.best_ranks)), [true, true, false, false]);
+  const { next } = await call('new_units', { patches: 8 });
+  assert.deepEqual(next.map(p => p.units.every(u => u.best_ranks || u.warning)), [true, true, true, true, true]);
   assert.match((await call('get_unit', { unit: 'Warrior of Light' })).ranked_among, /as if it were out today/);
   assert.match((await call('get_unit', { unit: 'White Knight Noel', stars: 7 })).warning, /not ranked/, 'also a later form of a unit that is out');
 });
@@ -163,14 +163,14 @@ test('rankings, givers, comparisons', async () => {
   const { top, of } = await call('rank_dimension', { dimension: 'magic', limit: 3 });
   assert.deepEqual([top.length, top[0].rank, of], [3, 1, ranks.now]);
   const planned = await call('rank_dimension', { dimension: 'magic', include_planned: true });
-  assert.ok(planned.of > ranks.now && !planned.top.some(x => x.unit === 'Fryevia'), 'she comes after the next two patches');
+  assert.ok(planned.of > ranks.now && !planned.top.some(x => x.unit === 'Fryevia'), 'she comes after the next two months');
   const cover = (await call('rank_dimension', { dimension: 'cover_physical', include_planned: true })).top.find(x => x.unit === 'Warrior of Light');
   assert.deepEqual([cover.not_out_before, cover.value, cover.target], ['2027-01-16', '30%', 'one ally'], 'not the cover of his 6★ form');
   const { results } = await call('who_gives', { effect: 'dispel', limit: 2 });
   assert.equal(results[0].dimension, 'dispel');
   assert.ok((await call('who_gives', { effect: 'damage' })).results.every(r => r.units_with_it), 'what nobody has does not push out the rest');
   const today = await call('rank_dimension', { dimension: 'drops' }), soon = await call('rank_dimension', { dimension: 'drops', include_planned: true });
-  assert.deepEqual([today.also_in_next_patches, soon.top.map(x => x.unit), soon.also_in_next_patches], ['1 unit of the next two patches; include_planned ranks them', ['Locke'], undefined]);
+  assert.deepEqual([today.also_in_next_months, soon.units_with_it, soon.also_in_next_months], ['1 unit of the next two months; include_planned ranks them', 1, undefined]);
   assert.match((await call('who_gives', { effect: 'reraise', include_planned: true })).results[0].also_without_rank, /^\d+ units without a rank/);
   await assert.rejects(call('who_gives', { effect: 'xyzzy' }), /list_dimensions/);
   assert.match((await call('who_gives', { effect: 'poison damage' })).note, /come closest/);

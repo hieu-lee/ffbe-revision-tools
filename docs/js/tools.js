@@ -40,7 +40,7 @@ export function tools(library, open = () => {}) {
     const rows = ranks.dims[key] ?? [], dim = index.dims[key], place = Object.keys(index.dims).indexOf(key);
     const others = rows.length ? 0 : index.units.filter(u => !u.placeAll && u.has.includes(place)).length;
     return { dimension: key, name: `${index.groups[dim.g]}: ${dim.n}`, units_with_it: rows.length, of: planned ? ranks.all : ranks.now,
-      ...(!rows.length && !planned && dim.hasAll && { also_in_next_patches: `${plural(dim.hasAll, 'unit')} of the next two patches; include_planned ranks them` }),
+      ...(!rows.length && !planned && dim.hasAll && { also_in_next_months: `${plural(dim.hasAll, 'unit')} of the next two months; include_planned ranks them` }),
       ...(others && { also_without_rank: `${plural(others, 'unit')} without a rank; search_units names them` }),
       top: rows.slice(0, limit).map(e => ({ unit: library.units.get(e.id).n, ...(library.units.get(e.id).st !== 'now' && { not_out_before: library.units.get(e.id).date }), ...line(dim, e) })) };
   };
@@ -83,7 +83,7 @@ export function tools(library, open = () => {}) {
   }, {
     name: 'rank_dimension', title: 'Ranking of a dimension',
     description: 'The best units in one dimension, e.g. "magic", "break_def", "heal", "buff_atk", "imperil_fire", "sustained". Value, uptime (share of 20 turns with MP counted), skill, target, cost.',
-    input: { dimension: text('Key from list_dimensions, or words such as "def break"'), limit: count('Places to return', 10), include_planned: flag('Rank with the units of the next two patches, in the form they come out with') },
+    input: { dimension: text('Key from list_dimensions, or words such as "def break"'), limit: count('Places to return', 10), include_planned: flag('Rank with the units of the next two months, in the form they come out with') },
     needs: ['dimension'], output: { dimension: { type: 'string' }, of: { type: 'integer' }, top: list({ type: 'object' }) },
     async run({ dimension, limit, include_planned = false }) {
       const keys = await needDims(dimension);
@@ -92,7 +92,7 @@ export function tools(library, open = () => {}) {
   }, {
     name: 'who_gives', title: 'Who gives an effect',
     description: 'Units that give an effect, in words: "dispel", "cure", "def break", "fire resistance", "poison", "raise". Returns every dimension that fits, each with its best units.',
-    input: { effect: text('The effect'), limit: count('Units for each dimension', 5), include_planned: flag('Also the units of the next two patches, in the form they come out with') },
+    input: { effect: text('The effect'), limit: count('Units for each dimension', 5), include_planned: flag('Also the units of the next two months, in the form they come out with') },
     needs: ['effect'], output: { results: list({ type: 'object' }) },
     async run({ effect, limit, include_planned = false }) {
       const keys = await needDims(effect), { dims } = library.index, empty = k => !dims[k][include_planned ? 'hasAll' : 'has'];
@@ -116,13 +116,13 @@ export function tools(library, open = () => {}) {
     },
   }, {
     name: 'new_units', title: 'New and coming units', quotes: true, // texts of the project's pages
-    description: 'What is new in the game, what recent updates changed, and the next patches with their units and highlights. Units of the first two of them have the ranks they would take today.',
-    input: { patches: count('Coming patches to return', 2, 4) }, output: { new: list({ type: 'object' }), next: list({ type: 'object' }) },
+    description: 'What is new in the game, what recent updates changed, and the next patches with their units and highlights. Units that come within two months have the ranks they would take today.',
+    input: { patches: count('Coming patches to return', 2, 8) }, output: { new: list({ type: 'object' }), next: list({ type: 'object' }) },
     async run({ patches }) {
       const [n] = await Promise.all([library.get('new.json'), library.load()]);
       const brief = u => ({ ...head(library.units.get(u.id)), highlights: u.hl ?? [], ...(u.top && { best_ranks: u.top.slice(0, 5).map(([k, r, tie]) => `#${r}${tie > 1 ? ` shared by ${tie}` : ''} ${k}`) }) });
       return { game_files_of: n.tables, new_since: n.latest, new: n.units.map(brief), recent_changes: n.history.slice(0, 12).map(e => `${e.d} ${e.n} ${e.x}`),
-        next: n.next.slice(0, limited(patches, 2, 4)).map(p => ({ date: p.date, patch: p.name, units: p.units.map(brief), awakenings: p.stars.map(([id, s]) => `${library.units.get(id).n} ${s}★`), other: p.other })) };
+        next: n.next.slice(0, limited(patches, 2, 8)).map(p => ({ date: p.date, patch: p.name, units: p.units.map(brief), awakenings: p.stars.map(([id, s]) => `${library.units.get(id).n} ${s}★`), other: p.other })) };
     },
   }, {
     name: 'list_dimensions', title: 'List the dimensions', description: 'Every dimension units are ranked in: key, name, how many units have it, and who leads.',
