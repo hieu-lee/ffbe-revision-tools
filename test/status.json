@@ -1,0 +1,3067 @@
+{
+ "units": {
+  "10000010": {
+   "n": "Rain",
+   "min": 2,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000020": {
+   "n": "Lasswell",
+   "min": 2,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000030": {
+   "n": "Fina",
+   "min": 2,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000040": {
+   "n": "Nichol",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000050": {
+   "n": "Lid",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000060": {
+   "n": "Sakura",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000070": {
+   "n": "Jake",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000090": {
+   "n": "Rizer",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000100": {
+   "n": "Leah",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000110": {
+   "n": "Tronn",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000120": {
+   "n": "Eldin",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000130": {
+   "n": "Baurg",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000140": {
+   "n": "Gimlee",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000150": {
+   "n": "Maxell",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000160": {
+   "n": "Liza",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000170": {
+   "n": "Shiki",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000180": {
+   "n": "Mizell",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000190": {
+   "n": "Ronaldo",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000200": {
+   "n": "Mel",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000210": {
+   "n": "Clyne",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "10000220": {
+   "n": "Anzelm",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "10000230": {
+   "n": "Luna",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "10000240": {
+   "n": "Bedile",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "10000250": {
+   "n": "Duane",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000260": {
+   "n": "Cerius",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000270": {
+   "n": "Roselia",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000280": {
+   "n": "Medius",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000290": {
+   "n": "Sarai",
+   "min": 1,
+   "max": 2,
+   "since": "2026-12-19"
+  },
+  "10000300": {
+   "n": "Paula",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000320": {
+   "n": "Kenyu",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000330": {
+   "n": "Ollie",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000340": {
+   "n": "Carrie",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000350": {
+   "n": "Skaha",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000360": {
+   "n": "Montana",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "10000370": {
+   "n": "Russell",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "10000380": {
+   "n": "Miyuki",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000390": {
+   "n": "Gilbert",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000400": {
+   "n": "Xiao",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000410": {
+   "n": "Rakshasa",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "10000460": {
+   "n": "Chizuru",
+   "min": 4,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20100020": {
+   "n": "Garland",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20100030": {
+   "n": "Sarah",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "20200010": {
+   "n": "Firion",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20200020": {
+   "n": "Maria",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20200140": {
+   "n": "Paul",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "20300080": {
+   "n": "Cloud of Darkness",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20400010": {
+   "n": "Cecil",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20400020": {
+   "n": "Kain",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20400040": {
+   "n": "Rydia",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20400130": {
+   "n": "King Giott",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "20400140": {
+   "n": "Golbez",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20500010": {
+   "n": "Bartz",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20500030": {
+   "n": "Galuf",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20500050": {
+   "n": "Krile",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20500070": {
+   "n": "Exdeath",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20600010": {
+   "n": "Terra",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20600030": {
+   "n": "Edgar",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20600040": {
+   "n": "Sabin",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20600050": {
+   "n": "Shadow",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20600060": {
+   "n": "Cyan",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20600070": {
+   "n": "Celes",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20600150": {
+   "n": "Wedge",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "20600160": {
+   "n": "Biggs",
+   "min": 2,
+   "max": 3,
+   "since": "2026-12-19"
+  },
+  "20600170": {
+   "n": "Kefka",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20600180": {
+   "n": "Leo",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20900010": {
+   "n": "Zidane",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "20900020": {
+   "n": "Vivi",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "20900100": {
+   "n": "Kuja",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "21100010": {
+   "n": "Shantotto",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "21200010": {
+   "n": "Vaan",
+   "min": 3,
+   "max": 5,
+   "since": "2026-12-19"
+  },
+  "21200040": {
+   "n": "Penelo",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "21200060": {
+   "n": "Fran",
+   "min": 3,
+   "max": 4,
+   "since": "2026-12-19"
+  },
+  "30200070": {
+   "n": "White Knight Noel",
+   "min": 5,
+   "max": 5,
+   "since": "2026-12-26"
+  },
+  "30200080": {
+   "n": "Santa Roselia",
+   "min": 4,
+   "max": 5,
+   "since": "2026-12-26"
+  }
+ },
+ "schedule": [
+  {
+   "date": "2026-12-19",
+   "name": "Official launch",
+   "items": [
+    {
+     "kind": "launch",
+     "text": "Official launch: all of Story Season 1, the permanent Vortex, Lands of Plenty, Kefka, Golbez, Chizuru summon"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "name": "Patch 1",
+   "items": [
+    {
+     "kind": "raid",
+     "text": "A Frosty Offensive"
+    },
+    {
+     "kind": "banner",
+     "text": "Cerius, Santa Roselia, White Knight Noel, Medius",
+     "names": [
+      "Cerius",
+      "Santa Roselia",
+      "White Knight Noel",
+      "Medius"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-01-02",
+   "name": "Patch 2",
+   "items": [
+    {
+     "kind": "raid",
+     "text": "Dread Frost Arrives"
+    },
+    {
+     "kind": "banner",
+     "text": "Hayate, Locke, Artemios",
+     "names": [
+      "Hayate",
+      "Locke",
+      "Artemios"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-01-16",
+   "name": "Patch 3",
+   "items": [
+    {
+     "kind": "collab",
+     "text": "Terra Battle collaboration event: The Spearmaiden (Samatha dropped by the boss)",
+     "names": [
+      "Samatha"
+     ]
+    },
+    {
+     "kind": "event",
+     "text": "Demons Unleashed"
+    },
+    {
+     "kind": "banner",
+     "text": "Lenna, Warrior of Light, Tellah",
+     "names": [
+      "Lenna",
+      "Warrior of Light",
+      "Tellah"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-01-30",
+   "name": "Patch 4",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Lunar New Year"
+    },
+    {
+     "kind": "banner",
+     "text": "Yun, Ling, Xiao",
+     "names": [
+      "Yun",
+      "Ling",
+      "Xiao"
+     ]
+    },
+    {
+     "kind": "event",
+     "text": "Expedition - Into the Abyss"
+    },
+    {
+     "kind": "banner",
+     "text": "FF IX · Kuja, Amarant, Zidane, Lani, Vivi, Garnet, Freya",
+     "names": [
+      "Kuja",
+      "Amarant",
+      "Zidane",
+      "Lani",
+      "Vivi",
+      "Garnet",
+      "Freya"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-02-13",
+   "name": "Patch 5",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Trials of Love"
+    },
+    {
+     "kind": "banner",
+     "text": "Marie, Cupid Artemios, Cupid Luna",
+     "names": [
+      "Marie",
+      "Cupid Artemios",
+      "Cupid Luna"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "FF VI · Leo, Terra, Celes, Locke",
+     "names": [
+      "Leo",
+      "Terra",
+      "Celes",
+      "Locke"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Attack of the Intangir"
+    }
+   ]
+  },
+  {
+   "date": "2027-02-27",
+   "name": "Patch 6",
+   "items": [
+    {
+     "kind": "collab",
+     "text": "Imperial SaGa collaboration event: The Seven Heroes Attack! (Adel as a mission reward, Vorpal Axe and Gae Bolg to craft)",
+     "names": [
+      "Adel"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Crystal Defenders · Fencer, Juggler, Thief",
+     "names": [
+      "Fencer",
+      "Juggler",
+      "Thief"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-03-13",
+   "name": "Patch 7",
+   "items": [
+    {
+     "kind": "vortex",
+     "text": "The Enchanted Maze"
+    },
+    {
+     "kind": "banner",
+     "text": "Chizuru, Warrior of Light, Cloud of Darkness, Kefka, Lenna",
+     "names": [
+      "Chizuru",
+      "Warrior of Light",
+      "Cloud of Darkness",
+      "Kefka",
+      "Lenna"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Lightning, Ludmille, Charlotte",
+     "names": [
+      "Lightning",
+      "Ludmille",
+      "Charlotte"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-03-27",
+   "name": "Patch 8",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Egg Seekers"
+    },
+    {
+     "kind": "banner",
+     "text": "Fryevia, Xon, Aiden",
+     "names": [
+      "Fryevia",
+      "Xon",
+      "Aiden"
+     ]
+    },
+    {
+     "kind": "event",
+     "text": "Orbonne Monastery Vaults"
+    },
+    {
+     "kind": "banner",
+     "text": "FF Tactics · Delita, Gaffgarion, Alma",
+     "names": [
+      "Delita",
+      "Gaffgarion",
+      "Alma"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-04-10",
+   "name": "Patch 9",
+   "items": [
+    {
+     "kind": "banner",
+     "text": "FF Tactics · Ramza, Agrias, Mustadio",
+     "names": [
+      "Ramza",
+      "Agrias",
+      "Mustadio"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-04-24",
+   "name": "Patch 10",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Giant of Babel"
+    },
+    {
+     "kind": "banner",
+     "text": "FF IV · Dark Knight Cecil, Rosa, Cecil, Edge",
+     "names": [
+      "Dark Knight Cecil",
+      "Rosa",
+      "Cecil",
+      "Edge"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Surging Menace"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Cecil · 5★: Kain, Rydia",
+     "stars": [
+      [
+       "Cecil",
+       6
+      ],
+      [
+       "Kain",
+       5
+      ],
+      [
+       "Rydia",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-05-08",
+   "name": "Patch 11",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Crystal Tower"
+    },
+    {
+     "kind": "banner",
+     "text": "FF III · Luneth, Refia, Arc, Ingus",
+     "names": [
+      "Luneth",
+      "Refia",
+      "Arc",
+      "Ingus"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Cloud of Darkness",
+     "stars": [
+      [
+       "Cloud of Darkness",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-05-22",
+   "name": "Patch 12",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Grand Gaia Chronicles"
+    },
+    {
+     "kind": "banner",
+     "text": "Brave Frontier · Elza, Tilith, Seria, Karl",
+     "names": [
+      "Elza",
+      "Tilith",
+      "Seria",
+      "Karl"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-06-05",
+   "name": "Patch 13",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Trial of the Creator"
+    },
+    {
+     "kind": "banner",
+     "text": "Dark Knight Cecil, Gaffgarion, Cloud of Darkness, Garland, Duane",
+     "names": [
+      "Dark Knight Cecil",
+      "Gaffgarion",
+      "Cloud of Darkness",
+      "Garland",
+      "Duane"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-06-19",
+   "name": "Patch 14",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Big Bridge"
+    },
+    {
+     "kind": "banner",
+     "text": "FF V · Gilgamesh, Bartz, Exdeath, Faris",
+     "names": [
+      "Gilgamesh",
+      "Bartz",
+      "Exdeath",
+      "Faris"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Attack of Antenolla"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Bartz, Exdeath · 5★: Krile, Galuf",
+     "stars": [
+      [
+       "Bartz",
+       6
+      ],
+      [
+       "Exdeath",
+       6
+      ],
+      [
+       "Krile",
+       5
+      ],
+      [
+       "Galuf",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-07-03",
+   "name": "Patch 15",
+   "items": [
+    {
+     "kind": "banner",
+     "text": "Seabreeze Dark Fina, Beach Time Fina, Summer Lid",
+     "names": [
+      "Seabreeze Dark Fina",
+      "Beach Time Fina",
+      "Summer Lid"
+     ]
+    },
+    {
+     "kind": "event",
+     "text": "The Hanging Edge"
+    },
+    {
+     "kind": "banner",
+     "text": "FF XIII · Snow, Vanille, Sazh",
+     "names": [
+      "Snow",
+      "Vanille",
+      "Sazh"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Attack of the 2-Headed Dragon"
+    }
+   ]
+  },
+  {
+   "date": "2027-07-17",
+   "name": "Patch 16",
+   "items": [
+    {
+     "kind": "banner",
+     "text": "FF XIII · Lightning, Fang, Hope",
+     "names": [
+      "Lightning",
+      "Fang",
+      "Hope"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Noctis, Mercedes, Chizuru, Charlotte",
+     "names": [
+      "Noctis",
+      "Mercedes",
+      "Chizuru",
+      "Charlotte"
+     ]
+    },
+    {
+     "kind": "vortex",
+     "text": "Vault of Hidden Treasures"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Chizuru",
+     "stars": [
+      [
+       "Chizuru",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-07-31",
+   "name": "Patch 17",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Memories from the Aquapolis"
+    },
+    {
+     "kind": "banner",
+     "text": "Luka, Dark Fina, Elle",
+     "names": [
+      "Luka",
+      "Dark Fina",
+      "Elle"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Cerius, Medius, Santa Roselia, White Knight Noel",
+     "stars": [
+      [
+       "Cerius",
+       6
+      ],
+      [
+       "Medius",
+       6
+      ],
+      [
+       "Santa Roselia",
+       6
+      ],
+      [
+       "White Knight Noel",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-08-14",
+   "name": "Patch 18",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Akademeia"
+    },
+    {
+     "kind": "banner",
+     "text": "FF Type-0 · Ace, Seven, Jack, Trey",
+     "names": [
+      "Ace",
+      "Seven",
+      "Jack",
+      "Trey"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "March of the Beasts"
+    }
+   ]
+  },
+  {
+   "date": "2027-08-28",
+   "name": "Patch 19",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Dangerous Woman Tour"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Rain",
+     "stars": [
+      [
+       "Rain",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-09-11",
+   "name": "Patch 20",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Festival of the Autumn Moon"
+    },
+    {
+     "kind": "banner",
+     "text": "Orlandeau, Mercedes, Luka, Exdeath",
+     "names": [
+      "Orlandeau",
+      "Mercedes",
+      "Luka",
+      "Exdeath"
+     ]
+    },
+    {
+     "kind": "event",
+     "text": "Mana Mystery"
+    },
+    {
+     "kind": "banner",
+     "text": "Secret of Mana · Randi, Primm, Popoi",
+     "names": [
+      "Randi",
+      "Primm",
+      "Popoi"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Xiao, Yun, Ling",
+     "stars": [
+      [
+       "Xiao",
+       6
+      ],
+      [
+       "Yun",
+       6
+      ],
+      [
+       "Ling",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-09-25",
+   "name": "Patch 21",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Dreadnought"
+    },
+    {
+     "kind": "banner",
+     "text": "FF II · Emperor, Leon, Guy, Firion",
+     "names": [
+      "Emperor",
+      "Leon",
+      "Guy",
+      "Firion"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Olive, Shine, Shera",
+     "names": [
+      "Olive",
+      "Shine",
+      "Shera"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Firion, Marie, Cupid Artemios · 5★: Maria",
+     "stars": [
+      [
+       "Firion",
+       6
+      ],
+      [
+       "Marie",
+       6
+      ],
+      [
+       "Cupid Artemios",
+       6
+      ],
+      [
+       "Maria",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-10-09",
+   "name": "Patch 22",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Operation MA Demolition"
+    },
+    {
+     "kind": "banner",
+     "text": "FF Type-0 · Queen, Nine, Eight, Cinque",
+     "names": [
+      "Queen",
+      "Nine",
+      "Eight",
+      "Cinque"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Ramza, Agrias, Snow, Exdeath, Bartz",
+     "names": [
+      "Ramza",
+      "Agrias",
+      "Snow",
+      "Exdeath",
+      "Bartz"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Attack of Gilgamesh"
+    }
+   ]
+  },
+  {
+   "date": "2027-10-23",
+   "name": "Patch 23",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Halloween - Night of the Pumpkin"
+    },
+    {
+     "kind": "event",
+     "text": "Return to the Halloween Castle"
+    },
+    {
+     "kind": "banner",
+     "text": "Demon Rain, Dracu Lasswell, White Witch Fina, Black Cat Lid",
+     "names": [
+      "Demon Rain",
+      "Dracu Lasswell",
+      "White Witch Fina",
+      "Black Cat Lid"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Grim Lord Sakura, Pirate Jake, Illusionist Nichol, Black Cat Lid",
+     "names": [
+      "Grim Lord Sakura",
+      "Pirate Jake",
+      "Illusionist Nichol",
+      "Black Cat Lid"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Black Cat Lid",
+     "stars": [
+      [
+       "Black Cat Lid",
+       6
+      ]
+     ]
+    },
+    {
+     "kind": "raid",
+     "text": "March on Ifrit"
+    },
+    {
+     "kind": "banner",
+     "text": "Noctis, Gilgamesh, Chizuru, Refia, Zidane, Cecil",
+     "names": [
+      "Noctis",
+      "Gilgamesh",
+      "Chizuru",
+      "Refia",
+      "Zidane",
+      "Cecil"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-11-06",
+   "name": "Patch 24",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Auracite Chosen"
+    },
+    {
+     "kind": "banner",
+     "text": "FF Tactics · Orlandeau, Soleil, Ovelia, Lawrence",
+     "names": [
+      "Orlandeau",
+      "Soleil",
+      "Ovelia",
+      "Lawrence"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-11-20",
+   "name": "Patch 25",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Floating Continent"
+    },
+    {
+     "kind": "event",
+     "text": "The Psycho Clown"
+    },
+    {
+     "kind": "banner",
+     "text": "FF VI · Trance Terra, Setzer, Gau, Terra, Kefka",
+     "names": [
+      "Trance Terra",
+      "Setzer",
+      "Gau",
+      "Terra",
+      "Kefka"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Lightning, Mercedes, Seven, Medius",
+     "names": [
+      "Lightning",
+      "Mercedes",
+      "Seven",
+      "Medius"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Beasts of the Dark"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Lasswell, Terra, Kefka, Fryevia, Xon",
+     "stars": [
+      [
+       "Lasswell",
+       6
+      ],
+      [
+       "Terra",
+       6
+      ],
+      [
+       "Kefka",
+       6
+      ],
+      [
+       "Fryevia",
+       6
+      ],
+      [
+       "Xon",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-12-04",
+   "name": "Patch 26",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Shadow of the Empire"
+    },
+    {
+     "kind": "banner",
+     "text": "Aileen, Sozhe, Heltich, Ulrica",
+     "names": [
+      "Aileen",
+      "Sozhe",
+      "Heltich",
+      "Ulrica"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-12-18",
+   "name": "Patch 27",
+   "items": [
+    {
+     "kind": "raid",
+     "text": "One Year Anniversary, Kupo!"
+    },
+    {
+     "kind": "banner",
+     "text": "Anniversary summon"
+    },
+    {
+     "kind": "event",
+     "text": "Eternal Winter"
+    },
+    {
+     "kind": "banner",
+     "text": "Christine, Kryla, Tinkerer Carrie, Gilbert",
+     "names": [
+      "Christine",
+      "Kryla",
+      "Tinkerer Carrie",
+      "Gilbert"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Gilbert",
+     "stars": [
+      [
+       "Gilbert",
+       6
+      ]
+     ]
+    },
+    {
+     "kind": "raid",
+     "text": "Vision of Bahamut"
+    },
+    {
+     "kind": "banner",
+     "text": "Reberta, Zyrus, Firion, Kain",
+     "names": [
+      "Reberta",
+      "Zyrus",
+      "Firion",
+      "Kain"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "The Lure of Echidna"
+    }
+   ]
+  },
+  {
+   "date": "2028-01-01",
+   "name": "Patch 28",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Battle of Judecca"
+    },
+    {
+     "kind": "event",
+     "text": "The Empire of Light and Dark"
+    },
+    {
+     "kind": "banner",
+     "text": "FF Type-0 · Rem, King, Sice",
+     "names": [
+      "Rem",
+      "King",
+      "Sice"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Wilhelm, Grace, Abel, Jean",
+     "names": [
+      "Wilhelm",
+      "Grace",
+      "Abel",
+      "Jean"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-01-15",
+   "name": "Patch 29",
+   "items": [
+    {
+     "kind": "raid",
+     "text": "March on Titan"
+    },
+    {
+     "kind": "banner",
+     "text": "Fohlen, Ilias, Amelia, Camille",
+     "names": [
+      "Fohlen",
+      "Ilias",
+      "Amelia",
+      "Camille"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "The Octopus and the Teacher"
+    }
+   ]
+  },
+  {
+   "date": "2028-01-29",
+   "name": "Patch 30",
+   "items": [
+    {
+     "kind": "story",
+     "text": "The Gathering"
+    },
+    {
+     "kind": "banner",
+     "text": "Brave Frontier · Vargas, Elza, Tilith, Karl, Seria",
+     "names": [
+      "Vargas",
+      "Elza",
+      "Tilith",
+      "Karl",
+      "Seria"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Training the Soul"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Tilith, Maxwell",
+     "stars": [
+      [
+       "Tilith",
+       6
+      ],
+      [
+       "Maxwell",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-02-12",
+   "name": "Patch 31",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Macalania Woods"
+    },
+    {
+     "kind": "banner",
+     "text": "FF X · Tidus, Rikku, Wakka",
+     "names": [
+      "Tidus",
+      "Rikku",
+      "Wakka"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Fina, Warrior of Light, Garland, Seabreeze Dark Fina, Beach Time Fina",
+     "stars": [
+      [
+       "Fina",
+       6
+      ],
+      [
+       "Warrior of Light",
+       6
+      ],
+      [
+       "Garland",
+       6
+      ],
+      [
+       "Seabreeze Dark Fina",
+       6
+      ],
+      [
+       "Beach Time Fina",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-02-26",
+   "name": "Patch 32",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Henne Mines"
+    },
+    {
+     "kind": "banner",
+     "text": "FF XII · Zargabaath, Ashe, Rasler, Vaan",
+     "names": [
+      "Zargabaath",
+      "Ashe",
+      "Rasler",
+      "Vaan"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Vaan · 5★: Penelo",
+     "stars": [
+      [
+       "Vaan",
+       6
+      ],
+      [
+       "Penelo",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-03-11",
+   "name": "Patch 33",
+   "items": [
+    {
+     "kind": "story",
+     "text": "A Promise Beyond Time"
+    },
+    {
+     "kind": "banner",
+     "text": "Lunera, Bran, Helena, Ruggles",
+     "names": [
+      "Lunera",
+      "Bran",
+      "Helena",
+      "Ruggles"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Luneth, Dark Knight Cecil, Refia, Rosa, Cecil, Exdeath",
+     "names": [
+      "Luneth",
+      "Dark Knight Cecil",
+      "Refia",
+      "Rosa",
+      "Cecil",
+      "Exdeath"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Machina of Destruction"
+    }
+   ]
+  },
+  {
+   "date": "2028-03-25",
+   "name": "Patch 34",
+   "items": [
+    {
+     "kind": "event",
+     "text": "In the Name of Love"
+    },
+    {
+     "kind": "event",
+     "text": "The High Seraph"
+    },
+    {
+     "kind": "banner",
+     "text": "FF Tactics · Mercenary Ramza, Knight Delita, Meliadoul, Orran, Agrias, Gaffgarion, Alma",
+     "names": [
+      "Mercenary Ramza",
+      "Knight Delita",
+      "Meliadoul",
+      "Orran",
+      "Agrias",
+      "Gaffgarion",
+      "Alma"
+     ]
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Agrias, Gaffgarion",
+     "stars": [
+      [
+       "Agrias",
+       6
+      ],
+      [
+       "Gaffgarion",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-04-08",
+   "name": "Patch 35",
+   "items": [
+    {
+     "kind": "story",
+     "text": "Time for Revenge"
+    },
+    {
+     "kind": "banner",
+     "text": "Veritas of the Dark, Veritas of the Flame, Veritas of the Earth, Victoria, Timothy",
+     "names": [
+      "Veritas of the Dark",
+      "Veritas of the Flame",
+      "Veritas of the Earth",
+      "Victoria",
+      "Timothy"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-04-22",
+   "name": "Patch 36",
+   "items": [
+    {
+     "kind": "raid",
+     "text": "Destroy the Machine Lifeform"
+    },
+    {
+     "kind": "banner",
+     "text": "NieR:Automata · 2B, A2, Eve, 9S, 21O",
+     "names": [
+      "2B",
+      "A2",
+      "Eve",
+      "9S",
+      "21O"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-05-06",
+   "name": "Patch 37",
+   "items": [
+    {
+     "kind": "event",
+     "text": "A Musical Showdown"
+    },
+    {
+     "kind": "story",
+     "text": "Memories from the Battlefield"
+    },
+    {
+     "kind": "banner",
+     "text": "Trance Terra, Warrior of Light, Soleil, Kefka, Cloud of Darkness",
+     "names": [
+      "Trance Terra",
+      "Warrior of Light",
+      "Soleil",
+      "Kefka",
+      "Cloud of Darkness"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Veritas of the Light, Veritas of the Heavens, Veritas of the Waters, Charlotte, Hayate",
+     "names": [
+      "Veritas of the Light",
+      "Veritas of the Heavens",
+      "Veritas of the Waters",
+      "Charlotte",
+      "Hayate"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "The Rumble of Malboro"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Popoi, Charlotte, Hayate",
+     "stars": [
+      [
+       "Popoi",
+       6
+      ],
+      [
+       "Charlotte",
+       6
+      ],
+      [
+       "Hayate",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-05-20",
+   "name": "Patch 38",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Castle Hein"
+    },
+    {
+     "kind": "banner",
+     "text": "FF III · Onion Knight, Desch, Aria, Sara",
+     "names": [
+      "Onion Knight",
+      "Desch",
+      "Aria",
+      "Sara"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Gilgamesh, Chizuru, Abel",
+     "names": [
+      "Gilgamesh",
+      "Chizuru",
+      "Abel"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Demon of Resentment: Erinyes"
+    }
+   ]
+  },
+  {
+   "date": "2028-06-03",
+   "name": "Patch 39",
+   "items": [
+    {
+     "kind": "raid",
+     "text": "The Shadow Lord Invades"
+    },
+    {
+     "kind": "banner",
+     "text": "FF XI · Prishe, Werei, Kupipi, Shantotto",
+     "names": [
+      "Prishe",
+      "Werei",
+      "Kupipi",
+      "Shantotto"
+     ]
+    },
+    {
+     "kind": "event",
+     "text": "The Misty Bamboo Forest"
+    },
+    {
+     "kind": "trial",
+     "text": "Chamber of Arms"
+    },
+    {
+     "kind": "awakening",
+     "text": "5★: Shantotto",
+     "stars": [
+      [
+       "Shantotto",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-06-17",
+   "name": "Patch 40",
+   "items": [
+    {
+     "kind": "collab",
+     "text": "Monster Hunter Explore collaboration event: Nefu Garumudo Incoming! (Hunter Jake from the raid summon)",
+     "names": [
+      "Hunter Jake"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Monster Hunter Explore · Hunter Rain, Hunter Lasswell, Hunter Fina, Hunter Nichol, Hunter Sakura, Hunter Lid",
+     "names": [
+      "Hunter Rain",
+      "Hunter Lasswell",
+      "Hunter Fina",
+      "Hunter Nichol",
+      "Hunter Sakura",
+      "Hunter Lid"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-07-01",
+   "name": "Patch 41",
+   "items": [
+    {
+     "kind": "event",
+     "text": "In Search of True Strength"
+    },
+    {
+     "kind": "banner",
+     "text": "Ayaka, Goken, Silvia, Kamui, Yuri",
+     "names": [
+      "Ayaka",
+      "Goken",
+      "Silvia",
+      "Kamui",
+      "Yuri"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-07-15",
+   "name": "Patch 42",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Battle at the Borders"
+    },
+    {
+     "kind": "banner",
+     "text": "Kingsglaive · Nyx, Crowe, Glauca, Libertus",
+     "names": [
+      "Nyx",
+      "Crowe",
+      "Glauca",
+      "Libertus"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-07-29",
+   "name": "Patch 43",
+   "items": [
+    {
+     "kind": "collab",
+     "text": "Imperial SaGa 2 collaboration event: The Four Sinistrals Attack!"
+    },
+    {
+     "kind": "banner",
+     "text": "Imperial SaGa · Julian, Katarina, Harid, Robyn",
+     "names": [
+      "Julian",
+      "Katarina",
+      "Harid",
+      "Robyn"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-08-12",
+   "name": "Patch 44",
+   "items": [
+    {
+     "kind": "story",
+     "text": "Guardian of the Order"
+    },
+    {
+     "kind": "banner",
+     "text": "Loren, Chloe, Amy",
+     "names": [
+      "Loren",
+      "Chloe",
+      "Amy"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-08-26",
+   "name": "Patch 45",
+   "items": [
+    {
+     "kind": "event",
+     "text": "The Tower of Zot"
+    },
+    {
+     "kind": "banner",
+     "text": "FF IV · Barbariccia, Rubicante, Cagnazzo, Scarmiglione",
+     "names": [
+      "Barbariccia",
+      "Rubicante",
+      "Cagnazzo",
+      "Scarmiglione"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-09-09",
+   "name": "Patch 46",
+   "items": [
+    {
+     "kind": "raid",
+     "text": "Dark Symphony"
+    },
+    {
+     "kind": "banner",
+     "text": "Charming Kitty Ariana, Ling, Penelo",
+     "names": [
+      "Charming Kitty Ariana",
+      "Ling",
+      "Penelo"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-09-23",
+   "name": "Patch 47",
+   "items": [
+    {
+     "kind": "story",
+     "text": "All of Story Season 2 (Chapters I to X)"
+    },
+    {
+     "kind": "event",
+     "text": "The Frozen Cavern"
+    },
+    {
+     "kind": "event",
+     "text": "The Web-Weaving Princess"
+    },
+    {
+     "kind": "banner",
+     "text": "FF XV · Noctis, Gladiolus, Cor, Iris",
+     "names": [
+      "Noctis",
+      "Gladiolus",
+      "Cor",
+      "Iris"
+     ]
+    },
+    {
+     "kind": "trial",
+     "text": "Wicked Moon"
+    }
+   ]
+  },
+  {
+   "date": "2028-10-07",
+   "name": "Patch 48",
+   "items": [
+    {
+     "kind": "story",
+     "text": "Fate of the Dragoon"
+    },
+    {
+     "kind": "banner",
+     "text": "Duke, Olif, Mystea, Charie, Ryunan",
+     "names": [
+      "Duke",
+      "Olif",
+      "Mystea",
+      "Charie",
+      "Ryunan"
+     ]
+    },
+    {
+     "kind": "banner",
+     "text": "Roy, Aura, Guromu",
+     "names": [
+      "Roy",
+      "Aura",
+      "Guromu"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2028-10-21",
+   "name": "Patch 49",
+   "items": [
+    {
+     "kind": "raid",
+     "text": "King of Darkness"
+    }
+   ]
+  },
+  {
+   "date": "2028-11-04",
+   "name": "Patch 50",
+   "items": [
+    {
+     "kind": "event",
+     "text": "Destroy the Reactor"
+    },
+    {
+     "kind": "banner",
+     "text": "FF VII · Cloud, Elfreeda, William, Conrad",
+     "names": [
+      "Cloud",
+      "Elfreeda",
+      "William",
+      "Conrad"
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-01",
+   "name": "January 2029",
+   "items": [
+    {
+     "kind": "awakening",
+     "text": "6★: Miyuki",
+     "stars": [
+      [
+       "Miyuki",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-02",
+   "name": "February 2029",
+   "items": [
+    {
+     "kind": "awakening",
+     "text": "6★: Roselia, Ruggles, Yuri, Iris",
+     "stars": [
+      [
+       "Roselia",
+       6
+      ],
+      [
+       "Ruggles",
+       6
+      ],
+      [
+       "Yuri",
+       6
+      ],
+      [
+       "Iris",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-03",
+   "name": "March 2029",
+   "items": [
+    {
+     "kind": "awakening",
+     "text": "6★: Zidane, Garnet, Kuja, Vivi · 5★: Vivi",
+     "stars": [
+      [
+       "Zidane",
+       6
+      ],
+      [
+       "Garnet",
+       6
+      ],
+      [
+       "Kuja",
+       6
+      ],
+      [
+       "Vivi",
+       6
+      ],
+      [
+       "Vivi",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-04",
+   "name": "April 2029",
+   "items": [
+    {
+     "kind": "esper",
+     "text": "3★: Ifrit, Siren"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Wakka, Camille",
+     "stars": [
+      [
+       "Wakka",
+       6
+      ],
+      [
+       "Camille",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-05",
+   "name": "May 2029",
+   "items": [
+    {
+     "kind": "esper",
+     "text": "3★: Shiva, Ramuh"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Heltich, Ulrica",
+     "stars": [
+      [
+       "Heltich",
+       6
+      ],
+      [
+       "Ulrica",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-06",
+   "name": "June 2029",
+   "items": [
+    {
+     "kind": "esper",
+     "text": "3★: Golem, Carbuncle"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Rosa, Charie",
+     "stars": [
+      [
+       "Rosa",
+       6
+      ],
+      [
+       "Charie",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-07",
+   "name": "July 2029",
+   "items": [
+    {
+     "kind": "esper",
+     "text": "3★: Titan, Lakshmi"
+    }
+   ]
+  },
+  {
+   "date": "2029-08",
+   "name": "August 2029",
+   "items": [
+    {
+     "kind": "esper",
+     "text": "3★: Diabolos, Tetra Sylphid"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Kupipi",
+     "stars": [
+      [
+       "Kupipi",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-10",
+   "name": "October 2029",
+   "items": [
+    {
+     "kind": "esper",
+     "text": "3★: Odin, Phoenix"
+    },
+    {
+     "kind": "awakening",
+     "text": "6★: Libertus",
+     "stars": [
+      [
+       "Libertus",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2029-11",
+   "name": "November 2029",
+   "items": [
+    {
+     "kind": "esper",
+     "text": "3★: Leviathan"
+    }
+   ]
+  }
+ ],
+ "patches": [
+  {
+   "version": "1.1.0",
+   "date": "2026-12-26",
+   "units": [
+    {
+     "id": "30200080",
+     "n": "Santa Roselia",
+     "new": true,
+     "text": "New unit."
+    },
+    {
+     "id": "30200070",
+     "n": "White Knight Noel",
+     "new": true,
+     "text": "New unit."
+    }
+   ]
+  },
+  {
+   "version": "1.0.2",
+   "date": "2026-12-21",
+   "units": [
+    {
+     "id": "10000010",
+     "n": "Rain",
+     "new": false,
+     "text": "learns Lava Floor (fire and earth) at level 60 and Undermine (damage and lowers one enemy's stats by 20%) at level 80. His Cover becomes Guard: 15% chance to protect an ally instead of 5%"
+    },
+    {
+     "id": "10000020",
+     "n": "Lasswell",
+     "new": false,
+     "text": "learns Tranquil Spirit (limit gauge fills twice as fast) at level 50 and Mirror of Haze (a big hit that goes through protections) at level 70"
+    },
+    {
+     "id": "10000040",
+     "n": "Nichol",
+     "new": false,
+     "text": "Back to the Wall and Impenetrable Stance penalise your team half as much (−10% instead of −20%)"
+    },
+    {
+     "id": "10000050",
+     "n": "Lid",
+     "new": false,
+     "text": "Focus costs half the MP (24 instead of 48). Invention never fails anymore and hits all enemies. Her limit burst Mechanical Parade can also confuse enemies"
+    },
+    {
+     "id": "10000250",
+     "n": "Duane",
+     "new": false,
+     "text": "Power Break, Magic Break and Armor Break lower the enemy by 25% instead of 15%. A true debuff specialist"
+    },
+    {
+     "id": "10000260",
+     "n": "Cerius",
+     "new": false,
+     "text": "learns Auto-Refresh (5% of MP back every turn) at level 50 and MP +30% at level 70. No more running out of MP"
+    },
+    {
+     "id": "10000280",
+     "n": "Medius",
+     "new": false,
+     "text": "learns Gun Master (ATK +20% with a gun) at level 60 and Hyper Fire (2 to 5 hits, great for chains) at level 77"
+    },
+    {
+     "id": "10000380",
+     "n": "Miyuki",
+     "new": false,
+     "text": "learns Call of the Darkness (ATK and MAG +20%) at level 60 and Kunai Rain (hits all enemies, lightning resistance −40%) at level 75. Her katana Sakurafubuki also gains MAG +20, for everyone who owns it"
+    },
+    {
+     "id": "10000390",
+     "n": "Gilbert",
+     "new": false,
+     "text": "learns Invigorating Melody (the whole team's limit gauges fill faster) at level 65. He can now equip staves, whose SPR boosts his healing"
+    },
+    {
+     "id": "10000400",
+     "n": "Xiao",
+     "new": false,
+     "text": "learns Mark of the Pugilist (ATK +30%) at level 50 and Rockbreaker (hits all enemies) at level 70"
+    },
+    {
+     "id": "10000410",
+     "n": "Rakshasa",
+     "new": false,
+     "text": "Waterga Blade, Stonga Blade and Aeroga Blade hit harder (+22%)"
+    },
+    {
+     "id": "20100020",
+     "n": "Garland",
+     "new": false,
+     "text": "learns ATK +20% at level 60, to make up for having no materia slots"
+    },
+    {
+     "id": "20200010",
+     "n": "Firion",
+     "new": false,
+     "text": "learns Swordmaster (ATK and DEF +20% with a dagger, sword, great sword or katana) at level 60 and Fynn Briar (a big hit that goes through protections) at level 75"
+    },
+    {
+     "id": "20600070",
+     "n": "Celes",
+     "new": false,
+     "text": "learns MAG +20% at level 60"
+    },
+    {
+     "id": "20900010",
+     "n": "Zidane",
+     "new": false,
+     "text": "learns Life Steal (steals HP) and Magic Steal (steals MP) at level 60. New Dagger Mastery: ATK +30% with a dagger"
+    },
+    {
+     "id": "20900100",
+     "n": "Kuja",
+     "new": false,
+     "text": "learns Holy (light magic) at level 70. He is no longer stuck with lightning only"
+    }
+   ]
+  }
+ ],
+ "changed": "2026-12-31",
+ "grades": {
+  "10000010": {
+   "pve": [
+    6.0,
+    16
+   ],
+   "arena": [
+    5.5,
+    4
+   ]
+  },
+  "10000020": {
+   "pve": [
+    7.0,
+    13
+   ],
+   "arena": [
+    5.5,
+    4
+   ]
+  },
+  "10000030": {
+   "pve": [
+    9.0,
+    30
+   ],
+   "arena": [
+    7.0,
+    7
+   ]
+  },
+  "10000040": {
+   "pve": [
+    8.0,
+    12
+   ],
+   "arena": [
+    6.0,
+    5
+   ]
+  },
+  "10000050": {
+   "pve": [
+    5.0,
+    9
+   ],
+   "arena": [
+    5.0,
+    4
+   ]
+  },
+  "10000060": {
+   "pve": [
+    10.0,
+    32
+   ],
+   "arena": [
+    10.0,
+    9
+   ]
+  },
+  "10000070": {
+   "pve": [
+    6.0,
+    10
+   ],
+   "arena": [
+    5.0,
+    4
+   ]
+  },
+  "10000090": {
+   "pve": [
+    2.0,
+    6
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "10000100": {
+   "pve": [
+    2.0,
+    6
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "10000110": {
+   "pve": [
+    1.0,
+    5
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "10000120": {
+   "pve": [
+    2.0,
+    7
+   ],
+   "arena": [
+    2.0,
+    2
+   ]
+  },
+  "10000130": {
+   "pve": [
+    2.0,
+    6
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "10000140": {
+   "pve": [
+    2.0,
+    5
+   ],
+   "arena": [
+    1.0,
+    3
+   ]
+  },
+  "10000150": {
+   "pve": [
+    1.0,
+    8
+   ],
+   "arena": [
+    2.0,
+    4
+   ]
+  },
+  "10000160": {
+   "pve": [
+    2.0,
+    5
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "10000170": {
+   "pve": [
+    2.5,
+    4
+   ],
+   "arena": [
+    2.5,
+    2
+   ]
+  },
+  "10000180": {
+   "pve": [
+    4.0,
+    6
+   ],
+   "arena": [
+    2.0,
+    2
+   ]
+  },
+  "10000190": {
+   "pve": [
+    1.0,
+    5
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "10000200": {
+   "pve": [
+    2.0,
+    5
+   ],
+   "arena": [
+    2.0,
+    2
+   ]
+  },
+  "10000210": {
+   "pve": [
+    5.0,
+    8
+   ],
+   "arena": [
+    2.5,
+    2
+   ]
+  },
+  "10000220": {
+   "pve": [
+    4.0,
+    3
+   ]
+  },
+  "10000230": {
+   "pve": [
+    4.0,
+    5
+   ],
+   "arena": [
+    4.0,
+    3
+   ]
+  },
+  "10000240": {
+   "pve": [
+    2.0,
+    3
+   ]
+  },
+  "10000250": {
+   "pve": [
+    5.0,
+    4
+   ]
+  },
+  "10000260": {
+   "pve": [
+    7.0,
+    12
+   ],
+   "arena": [
+    4.5,
+    4
+   ]
+  },
+  "10000270": {
+   "pve": [
+    9.0,
+    27
+   ],
+   "arena": [
+    8.0,
+    3
+   ]
+  },
+  "10000280": {
+   "pve": [
+    7.0,
+    6
+   ],
+   "arena": [
+    5.0,
+    3
+   ]
+  },
+  "10000290": {
+   "pve": [
+    1.0,
+    7
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "10000300": {
+   "pve": [
+    2.0,
+    5
+   ],
+   "arena": [
+    2.0,
+    2
+   ]
+  },
+  "10000320": {
+   "pve": [
+    2.0,
+    4
+   ],
+   "arena": [
+    2.0,
+    2
+   ]
+  },
+  "10000330": {
+   "pve": [
+    3.0,
+    3
+   ],
+   "arena": [
+    2.5,
+    2
+   ]
+  },
+  "10000340": {
+   "pve": [
+    2.0,
+    6
+   ],
+   "arena": [
+    1.0,
+    3
+   ]
+  },
+  "10000350": {
+   "pve": [
+    3.0,
+    6
+   ],
+   "arena": [
+    2.0,
+    4
+   ]
+  },
+  "10000360": {
+   "pve": [
+    3.0,
+    4
+   ],
+   "arena": [
+    2.0,
+    2
+   ]
+  },
+  "10000370": {
+   "pve": [
+    4.0,
+    4
+   ]
+  },
+  "10000380": {
+   "pve": [
+    10.0,
+    88
+   ],
+   "arena": [
+    10.0,
+    16
+   ]
+  },
+  "10000390": {
+   "pve": [
+    7.0,
+    11
+   ],
+   "arena": [
+    6.0,
+    4
+   ]
+  },
+  "10000400": {
+   "pve": [
+    7.5,
+    6
+   ],
+   "arena": [
+    7.0,
+    2
+   ]
+  },
+  "10000410": {
+   "pve": [
+    3.0,
+    4
+   ],
+   "arena": [
+    3.5,
+    2
+   ]
+  },
+  "10000460": {
+   "pve": [
+    9.0,
+    66
+   ],
+   "arena": [
+    8.0,
+    8
+   ]
+  },
+  "20100020": {
+   "pve": [
+    7.0,
+    5
+   ],
+   "arena": [
+    7.0,
+    3
+   ]
+  },
+  "20100030": {
+   "pve": [
+    2.5,
+    4
+   ],
+   "arena": [
+    3.0,
+    2
+   ]
+  },
+  "20200010": {
+   "pve": [
+    8.0,
+    14
+   ],
+   "arena": [
+    7.0,
+    5
+   ]
+  },
+  "20200020": {
+   "pve": [
+    4.0,
+    4
+   ]
+  },
+  "20200140": {
+   "pve": [
+    2.5,
+    4
+   ],
+   "arena": [
+    2.0,
+    2
+   ]
+  },
+  "20300080": {
+   "pve": [
+    7.0,
+    12
+   ],
+   "arena": [
+    6.0,
+    4
+   ]
+  },
+  "20400010": {
+   "pve": [
+    9.0,
+    41
+   ],
+   "arena": [
+    9.0,
+    8
+   ]
+  },
+  "20400020": {
+   "pve": [
+    6.0,
+    7
+   ],
+   "arena": [
+    5.5,
+    2
+   ]
+  },
+  "20400040": {
+   "pve": [
+    6.0,
+    9
+   ],
+   "arena": [
+    5.5,
+    4
+   ]
+  },
+  "20400130": {
+   "pve": [
+    2.0,
+    5
+   ],
+   "arena": [
+    2.0,
+    2
+   ]
+  },
+  "20400140": {
+   "pve": [
+    7.0,
+    11
+   ],
+   "arena": [
+    6.0,
+    3
+   ]
+  },
+  "20500010": {
+   "pve": [
+    5.0,
+    5
+   ],
+   "arena": [
+    4.0,
+    3
+   ]
+  },
+  "20500030": {
+   "pve": [
+    4.0,
+    4
+   ],
+   "arena": [
+    3.5,
+    2
+   ]
+  },
+  "20500050": {
+   "pve": [
+    6.0,
+    5
+   ],
+   "arena": [
+    6.5,
+    2
+   ]
+  },
+  "20500070": {
+   "pve": [
+    8.0,
+    29
+   ],
+   "arena": [
+    8.5,
+    6
+   ]
+  },
+  "20600010": {
+   "pve": [
+    8.0,
+    14
+   ],
+   "arena": [
+    7.0,
+    4
+   ]
+  },
+  "20600030": {
+   "pve": [
+    8.0,
+    25
+   ],
+   "arena": [
+    6.5,
+    6
+   ]
+  },
+  "20600040": {
+   "pve": [
+    5.0,
+    5
+   ]
+  },
+  "20600050": {
+   "pve": [
+    4.0,
+    7
+   ],
+   "arena": [
+    4.0,
+    2
+   ]
+  },
+  "20600060": {
+   "pve": [
+    3.5,
+    8
+   ],
+   "arena": [
+    6.0,
+    3
+   ]
+  },
+  "20600070": {
+   "pve": [
+    7.0,
+    8
+   ],
+   "arena": [
+    6.0,
+    4
+   ]
+  },
+  "20600150": {
+   "pve": [
+    2.0,
+    6
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "20600160": {
+   "pve": [
+    2.0,
+    6
+   ],
+   "arena": [
+    2.0,
+    3
+   ]
+  },
+  "20600170": {
+   "pve": [
+    8.0,
+    28
+   ],
+   "arena": [
+    8.0,
+    7
+   ]
+  },
+  "20600180": {
+   "pve": [
+    7.0,
+    7
+   ],
+   "arena": [
+    8.0,
+    2
+   ]
+  },
+  "20900010": {
+   "pve": [
+    6.5,
+    14
+   ],
+   "arena": [
+    4.0,
+    4
+   ]
+  },
+  "20900020": {
+   "pve": [
+    6.0,
+    7
+   ],
+   "arena": [
+    6.0,
+    2
+   ]
+  },
+  "20900100": {
+   "pve": [
+    7.0,
+    6
+   ],
+   "arena": [
+    6.0,
+    3
+   ]
+  },
+  "21100010": {
+   "pve": [
+    7.0,
+    12
+   ],
+   "arena": [
+    6.0,
+    3
+   ]
+  },
+  "21200010": {
+   "pve": [
+    9.0,
+    54
+   ],
+   "arena": [
+    6.5,
+    8
+   ]
+  },
+  "21200040": {
+   "pve": [
+    3.0,
+    3
+   ]
+  },
+  "21200060": {
+   "pve": [
+    4.0,
+    4
+   ]
+  },
+  "30200070": {
+   "pve": [
+    9.0,
+    49
+   ],
+   "arena": [
+    7.0,
+    9
+   ]
+  },
+  "30200080": {
+   "pve": [
+    8.0,
+    15
+   ],
+   "arena": [
+    8.0,
+    5
+   ]
+  }
+ },
+ "day": "2026-12-31"
+}

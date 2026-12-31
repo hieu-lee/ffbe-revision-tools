@@ -1,0 +1,9 @@
+{
+  "name": "ffbe-revision-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server -d docs 8080",
+    "test": "python3 -m unittest discover -s test && node --test test/*.test.js"
+  }
+}

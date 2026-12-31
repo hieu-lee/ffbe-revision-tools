@@ -1,0 +1,38 @@
+# FFBE ReVision Tools
+
+> Every unit of FFBE ReVision (an online fan server of Final Fantasy Brave Exvius) with exact numbers from the game's own files: skills, stats, highlights, and its rank and uptime in more than 100 dimensions, among all units that are out. Unofficial fan project.
+
+## With WebMCP
+
+Open [the site](https://hieu-lee.github.io/ffbe-revision-tools/) in a browser that has WebMCP. The page registers these tools:
+
+- `search_units` {query, role, element, stars, status, limit}: find units
+- `get_unit` {unit, detail: "short" | "full", stars}: highlights and best ranks, or everything
+- `rank_dimension` {dimension, limit, include_planned}: the best units in one dimension, such as "magic", "break_def", "heal"
+- `who_gives` {effect, limit, include_planned}: units that give an effect in words, such as "dispel" or "fire resistance"
+- `compare_units` {units, dimensions}: two to six units side by side
+- `new_units` {patches}: what is new, what changed, what comes next
+- `list_dimensions` {group}: all dimensions with their keys
+- `open_page` {unit | dimension | compare}: show a page to the user
+
+Without WebMCP, a script in the page can call the same tools: `await ffbeTools.call('get_unit', { unit: 'Vaan' })`, and `ffbeTools.list()`.
+
+## Plain files
+
+The addresses do not change.
+
+- [new.json](https://hieu-lee.github.io/ffbe-revision-tools/data/new.json) (small): newest units, the next patches with highlights and ranks, recent changes
+- [index.json](https://hieu-lee.github.io/ffbe-revision-tools/data/index.json): `units` (id, n name, st now/soon/files, min and max stars, roles, el elements, place overall, pts points, top best ranks as [dimension, rank, how many share it], hl highlights, next later stars with dates), `dims` (key: g group, n name, u unit, has how many units have it), `schedule`
+- [ranks.json](https://hieu-lee.github.io/ffbe-revision-tools/data/ranks.json): `dims[key]` lists the units that are out, best first: id, r rank, tie, v value, u uptime from 0 to 1, by skill, to target, t turns, mp, g limit crystals, cd cooldown, s score
+- [ranks-all.json](https://hieu-lee.github.io/ffbe-revision-tools/data/ranks-all.json) (large): the same with planned units and awakenings
+- units/<id>.json, for example [Vaan](https://hieu-lee.github.io/ffbe-revision-tools/data/units/21200010.json): one unit with the form it has today and later ones, skills, limit burst, trust reward
+- [chains.json](https://hieu-lee.github.io/ffbe-revision-tools/data/chains.json): skills of different units that hit on the same frames
+
+## How to read it
+
+- Uptime is the share of 20 turns in which an effect stands when the unit keeps it up, with MP, cooldown and limit gauge counted.
+- Score = value x uptime x reach (1 for all, 0.9 for one enemy, 0.5 for one ally). Attacks are ranked by their damage alone. Equal scores share a rank.
+- `late` units hold numbers from the end of the original game. They will be much weaker when they come, so they are not ranked.
+- `early` units came out, and `stale` units were changed by an update, after the game files were read.
+- [How it works](https://hieu-lee.github.io/ffbe-revision-tools/#/about)
+- [Source](https://github.com/hieu-lee/ffbe-revision-tools)

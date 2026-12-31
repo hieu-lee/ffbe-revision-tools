@@ -1,0 +1,61 @@
+# Tests every push. On main it publishes the site; on a schedule it first looks for new units, awakenings and dates and commits what it finds.
+name: Site
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5,9,11,13,17,21 * * *'   # patches come on Saturdays; six looks a day of four pages each
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}   # the newest commit: the run before this one in the queue may have made one
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Read the public pages
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 tools/update.py
+      - run: npm test   # with a status that does not change, so that news cannot break it
+      - name: Keep the time of the last look
+        if: github.event_name == 'push'
+        run: curl -sf https://hieu-lee.github.io/ffbe-revision-tools/data/checked.json -o docs/data/checked.json || true
+      - name: Commit what changed
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          git add data docs/data
+          if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update units, ranks and schedule'
+          git push
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: docs
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

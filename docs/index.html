@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>FFBE ReVision Tools</title>
+<meta name="description" content="Every unit of FFBE ReVision with exact numbers: ranks, uptime and highlights in more than 100 dimensions, new units, and what comes next.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="FFBE ReVision Tools">
+<meta property="og:description" content="Ranks, uptime and highlights of every unit in FFBE ReVision, and what comes next.">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/favicon.png">
+<link rel="alternate" type="text/plain" href="llms.txt" title="For language models">
+<link rel="stylesheet" href="style.css">
+<script src="js/theme.js"></script>
+<link rel="preload" href="data/index.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/lib.js">
+<link rel="modulepreload" href="js/words.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/tools.js">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <a class="brand" href="#/">FFBE ReVision Tools</a>
+  <nav aria-label="Pages">
+    <a href="#/" data-page="new">New</a>
+    <a href="#/units" data-page="units">Units</a>
+    <a href="#/ranks" data-page="ranks">Ranks</a>
+    <a href="#/compare" data-page="compare">Compare</a>
+    <a href="#/schedule" data-page="schedule">Schedule</a>
+  </nav>
+  <form role="search">
+    <input id="lookup" name="q" type="search" list="names" placeholder="Find a unit" aria-label="Find a unit" autocomplete="off">
+    <datalist id="names"></datalist>
+  </form>
+  <button type="button" id="theme" aria-label="Switch between light and dark"></button>
+</header>
+<main id="main" tabindex="-1"><noscript>This page needs JavaScript. The data is also there as plain files: see llms.txt.</noscript></main>
+<footer class="site">
+  <p><a href="#/about">How it works</a> <a href="llms.txt">For language models</a> <a href="https://github.com/hieu-lee/ffbe-revision-tools">Source</a> <span id="checked"></span></p>
+  <p>Unofficial fan project, not made by the ReVision team, Square Enix or gumi. Final Fantasy Brave Exvius, its art and names belong to Square Enix.</p>
+</footer>
+</body>
+</html>
