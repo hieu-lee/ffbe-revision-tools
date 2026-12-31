@@ -2,12 +2,14 @@
 
 Every unit of [FFBE ReVision](https://jeu.ffberevival.fr/?lang=en), the online fan server of Final Fantasy Brave Exvius, with exact numbers: https://hieu-lee.github.io/ffbe-revision-tools/
 
-- **New**: the newest units and the next patches, with highlights and ranks at once, and what updates changed.
+- **New**: the newest units and those of the next patch with highlights and ranks, the patches after it, and what updates changed.
 - **Units**: a table of all units against the dimensions, with filters for role, element, stars, and out now or planned.
-- **Ranks**: more than 150 dimensions, from magic damage and DEF break to dispel and fewer random fights. Each shows value, uptime, target, cost and skill.
+- **Ranks**: more than 130 dimensions, from magic damage and DEF break to dispel and stealing. Each shows value, uptime, target, cost and skill.
 - **Unit pages**: highlights, the place in every dimension, stats, equipment, all skills in plain English, later forms with their dates, trust reward, chain partners.
 - **Compare**: up to six units side by side.
 - **For language models**: WebMCP tools in the page, plain JSON at stable addresses, and [llms.txt](https://hieu-lee.github.io/ffbe-revision-tools/llms.txt).
+
+Ranked are the units that are out, in the highest form they have today, and on request the units of the next two patches in the form they come out with. The window moves with the schedule, and an awakening counts once it is out.
 
 How ranks, uptime and damage are calculated is told on the page [How it works](https://hieu-lee.github.io/ffbe-revision-tools/#/about).
 
@@ -18,7 +20,7 @@ How ranks, uptime and damage are calculated is told on the page [How it works](h
 | Which units are out, their stars, new awakenings, release dates, changes by updates, grades | the public pages of the project | by itself, six times a day: `.github/workflows/site.yml` runs `tools/update.py`, which checks its result, commits it when something changed (at least the votes of the players, once a day), and publishes the site |
 | Skills, stats, equipment, trust rewards, pictures | the files of the game | by hand on a PC that has the game, after an update of the game that changes units |
 
-The game files already hold most units long before they come out, so a unit usually gets its page, highlights and ranks on the day it appears in the collection, without this PC. One that the files do not have yet is listed without numbers. One that came out or was changed by an update after the files were read carries a warning.
+The game files already hold most units long before they come out, so a unit has its page and highlights early, and usually gets its ranks among the others on the day it appears in the collection, without this PC. One that the files do not have yet is listed without numbers. One that came out or was changed by an update after the files were read carries a warning.
 
 The job reads four pages with a pause between them. When the collection, the schedule or the list of updates looks different than expected it changes nothing and fails, so that GitHub sends a mail; without the page of the grades it keeps the old ones and leaves a warning at the run. Nothing here ever talks to the game server or needs an account.
 

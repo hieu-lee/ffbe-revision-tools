@@ -87,7 +87,7 @@ function find({ dims, groups }, words) {
   const rows = Object.entries(dims).map(([key, d]) => {
     const own = new Set(stems(`${key} ${d.n}${d.g === 'ward' ? ' immune' : ''}`)), group = stems(groups[d.g]);
     const inOwn = words.filter(w => own.has(w)).length, all = words.filter(w => own.has(w) || group.includes(w)).length;
-    return { key, all, inOwn, order: [inOwn, own.has(words.at(-1)) || group.includes(words.at(-1)), d.g !== 'own', d.hasAll > 0, d.main, d.g === 'inflict', -own.size].map(Number) };
+    return { key, all, inOwn, order: [inOwn, own.has(words.at(-1)) || group.includes(words.at(-1)), d.g !== 'own', d.main, d.g === 'inflict', -own.size].map(Number) };
   });
   const most = Math.max(...rows.map(r => r.all)), full = most === words.length;
   if (!most) return { keys: [], full: false };
@@ -107,8 +107,8 @@ export function match(index, text) {
   if (dims[text]) return one([text]);
   const name = fold(text), named = Object.keys(dims).filter(k => [dims[k].n, `${groups[dims[k].g]} ${dims[k].n}`].some(n => fold(n) === name));
   if (named.length) return one(named);
-  const words = asked(text), group = groupOf(index, text), weight = k => 2 * (dims[k].hasAll > 0) + dims[k].main;
-  if (group) return one(Object.keys(dims).filter(k => dims[k].g === group).sort((a, b) => weight(b) - weight(a)));
+  const words = asked(text), group = groupOf(index, text);
+  if (group) return one(Object.keys(dims).filter(k => dims[k].g === group).sort((a, b) => dims[b].main - dims[a].main));
   if (!words.length || words.some(w => /^(ignore|pierce)$/.test(w))) return one([], false); // part of an attack, no dimension: "def" alone would mislead
   const whole = find(index, words), several = ALIKE.map(kind => words.filter(w => kind.test(w))).find(list => list.length > 1);
   if (!whole.full && several) {

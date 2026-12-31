@@ -1,5 +1,5 @@
 // Tools for language models that visit the page (WebMCP). Answers are short: names, numbers and ids, no prose.
-import { ELEMENTS, STATUS, TARGETS, amount, best, highest, lastForm, uptime } from './lib.js';
+import { ELEMENTS, STATUS, TARGETS, amount, best, highest, plural, uptime } from './lib.js';
 
 const text = (description, more = {}) => ({ type: 'string', description, ...more });
 const count = (description, standard, maximum = 50) => ({ type: 'integer', minimum: 1, maximum, default: standard, description });
@@ -35,13 +35,14 @@ export function tools(library, open = () => {}) {
   const line = (dim, e) => ({ ...(e.r && { rank: e.r }), ...(e.tie > 1 && { shared_by: e.tie }), value: amount(dim, e.v), uptime: uptime(e), skill: e.by, target: TARGETS[e.to],
     ...(e.t && e.src !== 'trait' && { turns: e.t >= 99 ? 'until KO' : e.t }), ...(e.mp && { mp: e.mp }), ...(e.g && { limit_crystals: e.g }), ...(e.cd && { every_turns: e.cd }), ...(e.note && { note: e.note }),
     ...(e.max && { highest: highest(dim, e) }) });
-  // With the planned units every unit counts with its last form that has a date.
-  const later = u => ({ ...(u.st !== 'now' && { not_out_before: u.date }), ...(u.next && { as: lastForm(u).filter(Boolean).join('★ from ') + (lastForm(u)[1] ? '' : '★') }) });
   const ranking = async (key, limit, planned) => {
     const [ranks, index] = await Promise.all([library.ranks(planned), library.load()]);
-    const rows = ranks.dims[key] ?? [], dim = index.dims[key];
+    const rows = ranks.dims[key] ?? [], dim = index.dims[key], place = Object.keys(index.dims).indexOf(key);
+    const others = rows.length ? 0 : index.units.filter(u => !u.placeAll && u.has.includes(place)).length;
     return { dimension: key, name: `${index.groups[dim.g]}: ${dim.n}`, units_with_it: rows.length, of: planned ? ranks.all : ranks.now,
-      top: rows.slice(0, limit).map(e => ({ unit: library.units.get(e.id).n, ...(planned && later(library.units.get(e.id))), ...line(dim, e) })) };
+      ...(!rows.length && !planned && dim.hasAll && { also_in_next_patches: `${plural(dim.hasAll, 'unit')} of the next two patches; include_planned ranks them` }),
+      ...(others && { also_without_rank: `${plural(others, 'unit')} without a rank; search_units names them` }),
+      top: rows.slice(0, limit).map(e => ({ unit: library.units.get(e.id).n, ...(library.units.get(e.id).st !== 'now' && { not_out_before: library.units.get(e.id).date }), ...line(dim, e) })) };
   };
 
   return [{
@@ -64,11 +65,11 @@ export function tools(library, open = () => {}) {
       const stars = Number(wanted) || 0;
       const u = await need(unit);
       if (u.nodata) return { ...head(u), highlights: [], ranks: {} };
-      const { unit: file, form, dims, ranked } = await library.places(u.id, stars);
+      const { unit: file, form, dims, why } = await library.places(u.id, stars);
       const { dims: all } = library.index, own = form.s !== u.max;
-      const keys = detail === 'full' ? Object.keys(dims).sort((a, b) => dims[a].r - dims[b].r || all[b].main - all[a].main) : ranked ? best(dims, all) : [];
-      const brief = k => `${ranked ? `#${dims[k].r}${dims[k].tie > 1 ? ` (${dims[k].tie} share it)` : ''}: ` : ''}${amount(all[k], dims[k].v)}, ${uptime(dims[k])}, ${dims[k].by}`;
-      const out = { ...head({ ...u, late: !ranked }), ...(stars && { form: `${form.s}★` }), ...(stars && form.s !== stars && { note: `no numbers of a ${stars}★ form, only ${file.forms.map(f => `${f.s}★`).join(', ')}` }), ...(ranked && { ranked_among: `${library.index.now} units that are out${u.st === 'now' && !own ? '' : ', as if it were out today'}` }),
+      const keys = detail === 'full' ? Object.keys(dims).sort((a, b) => dims[a].r - dims[b].r || all[b].main - all[a].main) : !why ? best(dims, all) : own || !u.hl ? Object.keys(dims).filter(k => all[k].main) : []; // else the highlights tell them
+      const brief = k => `${!why ? `#${dims[k].r}${dims[k].tie > 1 ? ` (${dims[k].tie} share it)` : ''}: ` : ''}${amount(all[k], dims[k].v)}, ${uptime(dims[k])}, ${dims[k].by}`;
+      const out = { ...head({ ...u, late: form.late }), ...(stars && { form: `${form.s}★` }), ...(stars && form.s !== stars && { note: `no numbers of a ${stars}★ form, only ${file.forms.map(f => `${f.s}★`).join(', ')}` }), ...(why ? { not_ranked: why } : { ranked_among: `${library.index.now} units that are out${u.st === 'now' ? '' : ', as if it were out today'}` }),
         highlights: own ? [] : u.hl ?? [], ranks: Object.fromEntries(keys.map(k => [k, brief(k)])) };
       if (detail !== 'full') return out;
       const say = s => `${s.n}${s.level ? ` (${s.stars ? `${s.stars}★ ` : ''}level ${s.level})` : ''}${s.mp ? ` ${s.mp} MP` : ''}${s.needs ? ` (needs ${s.needs})` : ''}: ${words(s)}`;
@@ -82,7 +83,7 @@ export function tools(library, open = () => {}) {
   }, {
     name: 'rank_dimension', title: 'Ranking of a dimension',
     description: 'The best units in one dimension, e.g. "magic", "break_def", "heal", "buff_atk", "imperil_fire", "sustained". Value, uptime (share of 20 turns with MP counted), skill, target, cost.',
-    input: { dimension: text('Key from list_dimensions, or words such as "def break"'), limit: count('Places to return', 10), include_planned: flag('Rank with the units and awakenings of the release schedule') },
+    input: { dimension: text('Key from list_dimensions, or words such as "def break"'), limit: count('Places to return', 10), include_planned: flag('Rank with the units of the next two patches, in the form they come out with') },
     needs: ['dimension'], output: { dimension: { type: 'string' }, of: { type: 'integer' }, top: list({ type: 'object' }) },
     async run({ dimension, limit, include_planned = false }) {
       const keys = await needDims(dimension);
@@ -91,10 +92,11 @@ export function tools(library, open = () => {}) {
   }, {
     name: 'who_gives', title: 'Who gives an effect',
     description: 'Units that give an effect, in words: "dispel", "cure", "def break", "fire resistance", "poison", "raise". Returns every dimension that fits, each with its best units.',
-    input: { effect: text('The effect'), limit: count('Units for each dimension', 5), include_planned: flag('Also units that are only planned') },
+    input: { effect: text('The effect'), limit: count('Units for each dimension', 5), include_planned: flag('Also the units of the next two patches, in the form they come out with') },
     needs: ['effect'], output: { results: list({ type: 'object' }) },
     async run({ effect, limit, include_planned = false }) {
-      const keys = await needDims(effect);
+      const keys = await needDims(effect), { dims } = library.index, empty = k => !dims[k][include_planned ? 'hasAll' : 'has'];
+      keys.sort((a, b) => empty(a) - empty(b));
       return { ...keys.guess, results: await Promise.all(keys.slice(0, 6).map(k => ranking(k, limited(limit, 5), include_planned))), ...(keys.length > 6 && { more_dimensions: keys.slice(6) }) };
     },
   }, {
@@ -107,18 +109,18 @@ export function tools(library, open = () => {}) {
       const all = await Promise.all(found.map(u => library.places(u.id))), { dims } = library.index;
       const wanted = await Promise.all(many(dimensions).map(needDims)), notes = wanted.flatMap(k => k.guess.note ?? []);
       const keys = wanted.length ? [...new Set(wanted.flatMap(k => k.all))] : Object.keys(dims).filter(k => dims[k].main);
-      return { ...(notes.length && { note: notes.join('; ') }), ...(without.length && { no_numbers_yet: without }), units: found.map(head), dimensions: Object.fromEntries(keys.filter(k => all.some(x => x.dims[k])).map(k => [k, found.map((u, i) => {
+      return { ...(notes.length && { note: notes.join('; ') }), ...(without.length && { no_numbers_yet: without }), units: found.map((u, i) => ({ ...head(u), ...(all[i].why && { not_ranked: all[i].why }) })), dimensions: Object.fromEntries(keys.filter(k => all.some(x => x.dims[k])).map(k => [k, found.map((u, i) => {
         const e = all[i].dims[k];
         return e ? `${e.r ? `#${e.r}${e.tie > 1 ? ` (${e.tie} share it)` : ''} ` : ''}${amount(dims[k], e.v)}, ${uptime(e)}` : '-';
       })])) };
     },
   }, {
     name: 'new_units', title: 'New and coming units', quotes: true, // texts of the project's pages
-    description: 'What is new in the game, what recent updates changed, and the next patches with their units, highlights and ranks.',
+    description: 'What is new in the game, what recent updates changed, and the next patches with their units and highlights. Units of the first two of them have the ranks they would take today.',
     input: { patches: count('Coming patches to return', 2, 4) }, output: { new: list({ type: 'object' }), next: list({ type: 'object' }) },
     async run({ patches }) {
       const [n] = await Promise.all([library.get('new.json'), library.load()]);
-      const brief = u => ({ ...head(library.units.get(u.id)), highlights: u.hl ?? [], best_ranks: (u.top ?? []).slice(0, 5).map(([k, r, tie]) => `#${r}${tie > 1 ? ` shared by ${tie}` : ''} ${k}`) });
+      const brief = u => ({ ...head(library.units.get(u.id)), highlights: u.hl ?? [], ...(u.top && { best_ranks: u.top.slice(0, 5).map(([k, r, tie]) => `#${r}${tie > 1 ? ` shared by ${tie}` : ''} ${k}`) }) });
       return { game_files_of: n.tables, new_since: n.latest, new: n.units.map(brief), recent_changes: n.history.slice(0, 12).map(e => `${e.d} ${e.n} ${e.x}`),
         next: n.next.slice(0, limited(patches, 2, 4)).map(p => ({ date: p.date, patch: p.name, units: p.units.map(brief), awakenings: p.stars.map(([id, s]) => `${library.units.get(id).n} ${s}★`), other: p.other })) };
     },

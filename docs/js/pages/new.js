@@ -11,7 +11,7 @@ export default async function () {
   const [next, ...later] = news.next;
   return h('div', null,
     h('h1', null, 'New in FFBE ReVision'),
-    h('p', { class: 'intro' }, `${units.filter(u => u.st === 'now').length} units are out. Every number comes from the game's own files, and each unit is ranked against all others.`),
+    h('p', { class: 'intro' }, `${units.filter(u => u.st === 'now').length} units are out. Every number comes from the game's own files, and ranks are places among these units.`),
     h('section', null, h('h2', null, `Out since ${day(news.latest)}`), h('div', { class: 'cards' }, full(news.units).map(u => card(u, dims)))),
     next && h('section', null, h('h2', null, `Next: ${next.name}, ${day(next.date)}`),
       h('p', { class: 'quiet' }, 'Ranks show the place each unit would take today.', next.other.length > 0 && ` Also in this patch: ${next.other.join('; ')}.`),

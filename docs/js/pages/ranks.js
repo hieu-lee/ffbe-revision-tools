@@ -2,7 +2,7 @@
 import { amount, plural } from '../lib.js';
 import { choice, dimName, drawer, h, icon, library, rankRow, setQuery, unitLink } from '../ui.js';
 
-const pool = (all, onpick) => choice('Units to rank', [['', 'Out now'], ['1', 'With planned units']], all ? '1' : '', onpick);
+const pool = (all, onpick) => choice('Units to rank', [['', 'Out now'], ['1', 'With the next two patches']], all ? '1' : '', onpick);
 
 export default async function ({ name, rest, query }) {
   const { dims, groups, now, all: later } = await library.load();
@@ -15,8 +15,8 @@ export default async function ({ name, rest, query }) {
     for (const [a, path] of links) a.href = keep(path, all);
     if (wanted) {
       const rows = ranks.dims[wanted] ?? [];
-      body.replaceChildren(h('p', { class: 'quiet' }, `${plural(rows.length, 'unit')} of ${all ? later : now}. `, all && 'Each unit counts with the highest form it has a date for.'),
-        rows.length ? h('ol', { class: 'ranking' }, rows.map(e => rankRow(e, dims[wanted], all))) : h('p', null, all || !dims[wanted].hasAll ? 'No unit with a date has it.' : 'No unit that is out has it. Look at the planned ones.'));
+      body.replaceChildren(h('p', { class: 'quiet' }, `${plural(rows.length, 'unit')} of ${all ? later : now}. `, all && 'Planned units count with the form they come out with.'),
+        rows.length ? h('ol', { class: 'ranking' }, rows.map(e => rankRow(e, dims[wanted]))) : h('p', null, all || !dims[wanted].hasAll ? 'No unit that is out or comes with the next two patches has it.' : 'No unit that is out has it. Look at the next two patches.'));
       return;
     }
     body.replaceChildren(...Object.entries(groups).map(([g, title]) => {

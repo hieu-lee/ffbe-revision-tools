@@ -16,10 +16,10 @@ export default async function ({ query }) {
     const rows = Object.entries(groups).flatMap(([g, title]) => {
       const keys = Object.keys(dims).filter(k => dims[k].g === g && all.some(x => x.dims[k]));
       return keys.length ? [h('tr', { class: 'title' }, h('th', { scope: 'colgroup', colspan: chosen.length + 1 }, title)), ...keys.map(k => {
-        const best = Math.max(...all.map(x => (x.ranked && x.dims[k]?.s) || -1)); // numbers that will not stay win nothing
+        const best = Math.max(...all.map(x => (!x.form.late && x.dims[k]?.s) || -1)); // numbers that will not stay win nothing
         return h('tr', null, h('th', { scope: 'row' }, h('a', { href: `#/rank/${k}` }, dims[k].n)), all.map(x => {
           const e = x.dims[k];
-          return h('td', { class: e && x.ranked && e.s === best && chosen.length > 1 ? 'won' : null }, e ? [e.r && medal(e.r, e.tie), ' ', h('b', null, amount(dims[k], e.v)), h('small', null, `${uptime(e)}, ${e.by}`)] : h('span', { class: 'none' }, '-'));
+          return h('td', { class: e && !x.form.late && e.s === best && chosen.length > 1 ? 'won' : null }, e ? [e.r && medal(e.r, e.tie), ' ', h('b', null, amount(dims[k], e.v)), h('small', null, `${uptime(e)}, ${e.by}`)] : h('span', { class: 'none' }, '-'));
         }));
       })] : [];
     });
@@ -28,7 +28,7 @@ export default async function ({ query }) {
       h('button', { type: 'button', class: 'remove', 'aria-label': `Remove ${u.n}`, onclick: async () => { await change(chosen.filter(i => i !== u.id)); add.focus(); } }, 'Remove'))))), h('tbody', null, rows))));
   });
   await draw();
-  return h('div', { class: 'wide' }, h('h1', null, 'Compare units'), h('p', { class: 'intro' }, 'Ranks are places among the units that are out. A planned unit shows the place it would take.'),
+  return h('div', { class: 'wide' }, h('h1', null, 'Compare units'), h('p', { class: 'intro' }, 'Ranks are places among the units that are out. A planned unit of the next two patches shows the place it would take. Other units show their values without ranks.'),
     h('form', { class: 'filters', onsubmit: async event => {
       event.preventDefault();
       const u = await library.find(add.value);

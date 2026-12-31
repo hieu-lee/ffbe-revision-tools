@@ -1,5 +1,5 @@
 // DOM helpers and the pieces that several pages share.
-import { Library, TARGETS, amount, highest, lastForm, share, uptime } from './lib.js';
+import { Library, TARGETS, amount, highest, share, uptime } from './lib.js';
 
 export const library = new Library(async path => {
   const answer = await fetch(`data/${path}`);
@@ -123,9 +123,9 @@ export function choice(label, options, value, onpick) {
 }
 
 /** The rows of one ranking, with everything behind the numbers. */
-export function rankRow(e, dim, planned = false) {
-  const u = library.units.get(e.id), later = planned && u.next && lastForm(u);
-  return h('li', { class: 'row' }, medal(e.r, e.tie), h('a', { class: 'who', href: unitLink(u) }, icon(u), h('span', null, u.n, ' ', h('small', null, later ? `as ${later[0]}★, ${later[1] ? `from ${day(later[1])}` : 'today'}` : `${starText(u)}${u.st === 'soon' ? `, from ${day(u.date)}` : ''}`))),
+export function rankRow(e, dim) {
+  const u = library.units.get(e.id);
+  return h('li', { class: 'row' }, medal(e.r, e.tie), h('a', { class: 'who', href: unitLink(u) }, icon(u), h('span', null, u.n, ' ', h('small', null, `${starText(u)}${u.st === 'soon' ? `, from ${day(u.date)}` : ''}`))),
     h('b', { class: 'value' }, amount(dim, e.v)), bar(e), h('span', { class: 'by' }, entryText(e, dim)));
 }
 export function entryText(e, dim) {

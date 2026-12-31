@@ -25,9 +25,6 @@ export const share = e => Math.round(e.u * 100);
 /** The place a score would take among the units of a ranking: one more than the number of better ones. */
 export const placeOf = (rows, score) => 1 + (rows ?? []).filter(e => e.s > score).length;
 
-/** [stars, date] that a planned ranking counts for a unit: of its last form that has a date and numbers that will stay. */
-export const lastForm = u => u.as ?? u.next?.at(-1) ?? [u.max, u.date];
-
 /** The form of a unit with these stars, else the nearest below. */
 export const formOf = (unit, stars) => unit.forms.filter(f => f.s <= stars).at(-1) ?? unit.forms[0];
 
@@ -71,35 +68,36 @@ export class Library {
       all.find(u => ` ${name(u)}`.includes(` ${wanted}`)) ?? null;
   }
 
-  /** Units by text, role, element, stars and status, the best overall first. The text is a part of a name or a role, or an effect the unit has.
-   *  planned: each unit counts with its last form that has a date, as in the ranking with the planned units. */
-  async search({ query = '', role = '', element = '', stars = 0, status = 'any', planned = false } = {}) {
+  /** Units by text, role, element, stars and status, the best overall first. The text is a part of a name or a role, or an effect the unit has. */
+  async search({ query = '', role = '', element = '', stars = 0, status = 'any' } = {}) {
     const index = await this.load(), words = fold(query).split(' ').filter(Boolean), all = Object.keys(index.dims);
     const telling = keys => { const some = keys.filter(k => !k.startsWith('bulk_')); return some.length ? some : keys; }; // every unit has bulk: it makes none a tank
     const sets = match(index, query).sets.map(keys => new Set(telling(keys).map(k => all.indexOf(k))));
-    const has = u => (planned && u.hasLater) || u.has, burns = all.indexOf(`damage_${element.toLowerCase()}`);
+    const burns = all.indexOf(`damage_${element.toLowerCase()}`);
     // All words in the name with one role: "magic break" is no "magic attacker" who is also a "breaker".
     const named = u => (u.roles.length ? u.roles : ['']).some(role => {
       const label = ` ${fold(`${u.n} ${role}`)}`;
       return words.every(w => label.includes(` ${w}`) || label.includes(` ${w.replace(/s$/, '')}`));
     });
-    const fits = u => named(u) || sets.length > 0 && sets.every(set => has(u).some(d => set.has(d)));
+    const fits = u => named(u) || sets.length > 0 && sets.every(set => u.has.some(d => set.has(d)));
     return index.units.filter(u => (status === 'any' || u.st === status) && (!role || u.roles.some(r => r.includes(role.toLowerCase()))) &&
-      (!element || has(u).includes(burns)) && (!stars || (planned ? lastForm(u)[0] : u.max) === Number(stars)) && fits(u));
+      (!element || u.has.includes(burns)) && (!stars || u.max === Number(stars)) && fits(u));
   }
 
-  /** Every dimension of one form with its place among the units that are out: {dims: {key: entry + r, tie}, form, unit, ranked}. A form that is not
-   *  out gets the place it would take. */
+  /** Every dimension of one form with its place among the units that are out: {dims: {key: entry + r, tie}, form, unit, why}. A unit of the
+   *  next two patches gets the place it would take. `why` tells why a form has no places. */
   async places(id, stars = 0) {
     const [unit, ranks] = await Promise.all([this.get(`units/${id}.json`), this.ranks(), this.load()]);
     const row = this.units.get(id), form = formOf(unit, stars || row.max), dims = {};
+    const why = form.late ? 'its numbers will not stay' : form.s !== formOf(unit, row.max).s ? 'only the highest form that a unit has now or comes out with is ranked' :
+      row.placeAll ? '' : row.st === 'files' ? 'it has no release date' : 'it is ranked when it is out, or when one of the next two patches brings it as a new unit';
     for (const key of Object.keys(this.index.dims)) {
       const e = form.dims[key];
       if (!e) continue;
       const others = (ranks.dims[key] ?? []).filter(x => x.id !== id);
-      dims[key] = form.late ? { ...e } : { ...e, r: placeOf(others, e.s), tie: 1 + others.filter(x => x.s === e.s).length };
+      dims[key] = why ? { ...e } : { ...e, r: placeOf(others, e.s), tie: 1 + others.filter(x => x.s === e.s).length };
     }
-    return { unit, form, dims, ranked: !form.late };
+    return { unit, form, dims, why };
   }
 
   /** Dimensions that a text means, such as "def break", "cure", "imperil fire"; the best first. */

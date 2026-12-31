@@ -12,6 +12,7 @@ from dims import DIMS, GROUPS, MAIN
 from effects import STATES
 
 ROOT = Path(__file__).parent.parent
+NEAR = 2  # the ranking with planned units looks so many patches ahead
 POINTS = {1: 10, 2: 8, 3: 6, 4: 4, 5: 4, 6: 2, 7: 2, 8: 2, 9: 2, 10: 2}
 TARGET = {'self': 'itself', 'ally': 'one ally', 'other ally': 'another ally', 'allies': 'all allies', 'other allies': 'all other allies', 'everyone': 'everyone',
           'enemy': 'one enemy', 'enemies': 'all enemies', 'random enemy': 'enemies at random', 'random ally': 'a random ally'}
@@ -208,14 +209,19 @@ def site(units, status, history, tables):
     today = {i: form(units[i], s['max']) for i, s in released.items()}
     now = {i: f['dims'] for i, f in today.items() if not f.get('late')}  # numbers that will not stay are not ranked
     soon = {i: d for i, d in dates.items() if i not in status['units']}
-    last = {}  # the highest form with a date, but none with numbers that will not stay when there is another
-    for i in (*released, *soon):
-        top = status['units'].get(i, {}).get('max', units[i]['cap'])
-        forms = [form(units[i], s) for s in sorted({top, *(k for k in stars.get(i, {}) if k > top)}, reverse=True)]
-        last[i] = next((f for f in forms if not f.get('late')), forms[0])
-    later = {i: f['dims'] for i, f in last.items() if not f.get('late')}
-    tables_now, tables_all = ranks(now), ranks(later)
-    score_now, score_all = ({i: points_.get(i, 0) for i in pool} for points_, pool in ((points(tables_now), now), (points(tables_all), later)))
+    schedule = []
+    for p in status['schedule']:
+        ids = list(dict.fromkeys(filter(None, (find(n) for item in p['items'] for n in item.get('names', [])))))
+        ups = [[find(n), s] for item in p['items'] for n, s in item.get('stars', []) if find(n)]
+        schedule.append({'date': p['date'], 'name': p['name'], 'units': ids, 'stars': ups, 'other': [('Espers ' if x['kind'] == 'esper' else '') + x['text'] for x in p['items'] if x['kind'] not in ('banner', 'awakening')]})
+    most = lambda i: status['units'][i]['max'] if i in status['units'] else units[i]['cap']  # the stars it has today, or comes out with
+    recent = (date.fromisoformat(status['day']) - timedelta(days=7)).isoformat()  # a patch can be some days late
+    missing = lambda p: any(i not in status['units'] for i in p['units']) or any(i in status['units'] and s > most(i) for i, s in p['stars'])
+    coming = [p for p in schedule if p['date'] > status['day'] or p['date'] >= recent[:len(p['date'])] and missing(p)]
+    near = {i: form(units[i], most(i)) for p in coming[:NEAR] for i in p['units'] if i not in status['units']}
+    both = now | {i: f['dims'] for i, f in near.items() if not f.get('late')}
+    tables_now, tables_all = ranks(now), ranks(both)
+    score_now, score_all = ({i: points_.get(i, 0) for i in pool} for points_, pool in ((points(tables_now), now), (points(tables_all), both)))
     place_now, place_all = places(score_now), places(score_all)
     own = defaultdict(dict)
     for d, rows in tables_now.items():
@@ -226,7 +232,7 @@ def site(units, status, history, tables):
     rows = []
     for i, u in units.items():
         s = status['units'].get(i)
-        top = s['max'] if s else u['cap']
+        top = most(i)
         f = form(u, top)
         row = {'id': i, 'n': u['n'], 'st': 'now' if s else 'soon' if i in soon else 'files', 'min': s['min'] if s else u['min'], 'max': top, 'img': f['id'], 'roles': u['roles'],
                'el': [d[7:] for d in f['dims'] if d.startswith('damage_')], 'has': sorted(order[d] for d in f['dims'])}
@@ -251,34 +257,21 @@ def site(units, status, history, tables):
             row['next'] = nexts
         if f.get('late'):
             row['late'] = True
-        if i in last and last[i] is not f:
-            row['hasLater'] = sorted(order[d] for d in last[i]['dims'])
-        if nexts and i in later and last[i]['s'] < nexts[-1][0]:
-            row['as'] = [last[i]['s'], stars[i].get(last[i]['s'], row.get('date'))]
         if row['st'] != 'files':
             row['hl'] = highlights(f['dims'])
-            if not f.get('late'):
+            if i in both:
                 row['top'] = best(own[i] if s else would(f['dims'], tables_now))
-            if i in later:
                 row |= {'ptsAll': score_all.get(i, 0), 'placeAll': place_all[i], 'tieAll': list(place_all.values()).count(place_all[i])}
         rows.append(row)
     for i, s in status['units'].items():  # out, but not in the files that this site was made from
         if i not in units:
             rows.append({'id': i, 'n': s['n'], 'st': 'now', 'min': s['min'], 'max': s['max'], 'since': s['since'], 'roles': [], 'el': [], 'has': [], 'nodata': True})
     rows.sort(key=lambda r: ({'now': 0, 'soon': 1, 'files': 2}[r['st']], r.get('place', 999), r.get('date', ''), r['n']))
-    schedule = []
-    for p in status['schedule']:
-        ids = list(dict.fromkeys(filter(None, (find(n) for item in p['items'] for n in item.get('names', [])))))
-        ups = [[find(n), s] for item in p['items'] for n, s in item.get('stars', []) if find(n)]
-        schedule.append({'date': p['date'], 'name': p['name'], 'units': ids, 'stars': ups, 'other': [('Espers ' if x['kind'] == 'esper' else '') + x['text'] for x in p['items'] if x['kind'] not in ('banner', 'awakening')]})
-    base = {'data': status['changed'], 'tables': tables['tables'], 'now': len(now), 'all': len(later)}
+    base = {'data': status['changed'], 'tables': tables['tables'], 'now': len(now), 'all': len(both)}
     index = {**base, 'groups': GROUPS, 'dims': {d: {'g': g, 'n': n, 'u': x, 'main': d in MAIN, 'has': len(tables_now.get(d, ())), 'hasAll': len(tables_all.get(d, ()))}
                                                 for d, (g, n, x) in DIMS.items() if d in order},
              'units': rows, 'schedule': schedule, 'unknown': unknown}
     byid = {r['id']: r for r in rows}
-    recent = (date.fromisoformat(status['day']) - timedelta(days=7)).isoformat()  # a patch can be some days late
-    missing = lambda p: any(byid[i]['st'] != 'now' for i in p['units']) or any(s > byid[i]['max'] for i, s in p['stars'])
-    coming = [p for p in schedule if p['date'] > status['day'] or p['date'] >= recent[:len(p['date'])] and missing(p)]
     brief = lambda i: {k: byid[i][k] for k in ('id', 'n', 'min', 'max', 'roles', 'date', 'since', 'late', 'early', 'stale', 'nodata', 'top', 'hl') if k in byid[i]}
     latest = max((r['since'] for r in rows if r['st'] == 'now'), default='')
     new = {**base, 'latest': latest, 'units': [brief(r['id']) for r in rows if r['st'] == 'now' and r['since'] == latest],

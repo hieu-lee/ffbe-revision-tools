@@ -199,15 +199,53 @@ class Site(unittest.TestCase):
         self.assertEqual((row['st'], row.get('place'), row.get('top')), ('now', None, None))
         self.assertFalse(any(e['id'] == some for rows in files['ranks.json']['dims'].values() for e in rows))
 
-    def test_an_awakening_with_numbers_that_will_not_stay_leaves_the_form_before_it(self):
-        noel = next(i for i, u in self.units.items() if u['n'] == 'White Knight Noel')
-        self.assertEqual([bool(f.get('late')) for f in self.units[noel]['forms']], [False, False, True], 'only the 7★ form')
-        last = self.status['units'][noel]['max']
-        for stars, counted in (([[7, '2028-01-01']], [last, None]), ([[6, '2027-07-31'], [7, '2028-01-01']], [6, '2027-07-31'])):
-            schedule = [{'date': d, 'name': 'x', 'items': [{'kind': 'awakening', 'text': 'x', 'names': [], 'stars': [['White Knight Noel', s]]}]} for s, d in stars]
-            files = build.site(self.units, {**self.status, 'schedule': schedule}, [], self.tables)
-            row = next(u for u in files['index.json']['units'] if u['id'] == noel)
-            self.assertEqual((row['as'], 'placeAll' in row), (counted, True))
+    def planned(self, day, out=(), stars=None):
+        """({name: row}, {planned units that are ranked}) on a day on which the patches of the days `out` have come. stars: {name: stars it has by then}."""
+        status, find = copy.deepcopy(self.status) | {'day': day}, build.finder(self.units)
+        for patch in status['schedule']:
+            for name in (n for item in patch['items'] for n in item.get('names', ()) if patch['date'] in out):
+                unit = self.units[find(name)]
+                status['units'].setdefault(unit['id'], {'n': unit['n'], 'min': unit['min'], 'max': (stars or {}).get(name, unit['cap']), 'since': patch['date']})
+        files = build.site(self.units, status, [], self.tables)
+        rows = {u['n']: u for u in files['index.json']['units']}
+        ranked = {n for n, u in rows.items() if u['st'] == 'soon' and 'placeAll' in u}
+        ids = {e['id'] for table in files['ranks-all.json']['dims'].values() for e in table}
+        self.assertEqual(ranked, {n for n, u in rows.items() if u['id'] in ids and u['st'] != 'now'}, 'places, points and tables tell the same')
+        self.assertTrue(all(('top' in u) == (n in ranked) for n, u in rows.items() if u['st'] == 'soon'))
+        self.breaks = {e['id']: e['v'] for e in files['ranks-all.json']['dims']['break_def']}
+        return rows, ranked
+
+    SECOND, THIRD = {'Hayate', 'Locke', 'Artemios'}, {'Samatha', 'Lenna (FFV)', 'Warrior of Light', 'Tellah'}
+
+    def test_planned_units_are_ranked_two_patches_ahead_with_the_form_they_come_out_with(self):
+        rows, ranked = self.planned('2026-12-31')
+        self.assertEqual(ranked, self.SECOND | self.THIRD)
+        light = rows['Warrior of Light']
+        self.assertEqual((light['max'], light['next'], self.breaks[light['id']]), (5, [[6, '2028-02-12']], 30), 'his 6★ form would break 45%')
+        self.assertEqual((rows['Ling']['date'], len(rows['Ling']['hl']) > 0), ('2027-01-30', True), 'one that is far away keeps its data')
+
+    def test_the_window_moves_when_a_patch_is_out_and_waits_for_a_late_one(self):
+        self.assertEqual(self.planned('2027-01-02')[1], self.SECOND | self.THIRD, 'on its day the patch is not out yet')
+        self.assertEqual(self.planned('2027-01-09')[1], self.SECOND | self.THIRD, 'a week late')
+        ranked = self.planned('2027-01-02', ['2027-01-02'])[1]
+        self.assertTrue(self.THIRD | {'Ling'} <= ranked and not self.SECOND & ranked and 'Marie' not in ranked, ranked)
+
+    def test_an_awakening_of_a_unit_that_is_not_out_holds_no_patch_back(self):
+        out = [p['date'] for p in self.status['schedule'] if p['date'] <= '2028-01-29']
+        rows, ranked = self.planned('2028-01-31', out, {'Tilith': 6})
+        self.assertEqual((rows['Maxwell']['st'], rows['Maxwell']['next']), ('soon', [[6, '2028-01-29']]))
+        self.assertEqual({rows[n]['date'] for n in ranked}, {'2028-02-12', '2028-02-26'})
+
+    def test_numbers_that_will_not_stay_are_not_ranked_in_the_window(self):
+        rows, ranked = self.planned('2027-03-01', [p['date'] for p in self.status['schedule'] if p['date'] < '2027-03-01'])
+        self.assertEqual((rows['Lightning']['date'], rows['Lightning']['late']), ('2027-03-13', True))
+        self.assertTrue(ranked and 'Lightning' not in ranked)
+
+    def test_an_awakening_counts_when_it_is_out(self):
+        before = [p['date'] for p in self.status['schedule'] if p['date'] < '2028-02-12']
+        for stars, value in ((5, 30), (6, 45)):  # the collection says how many stars it has
+            light = self.planned('2028-02-11', before, {'Warrior of Light': stars})[0]['Warrior of Light']
+            self.assertEqual((light['st'], light['max'], self.breaks[light['id']]), ('now', stars, value))
 
     def test_a_unit_with_fewer_stars_than_the_files_know_has_no_numbers(self):
         status = copy.deepcopy(self.status)

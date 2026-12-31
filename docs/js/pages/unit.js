@@ -43,14 +43,14 @@ export default async function ({ rest, query }) {
 }
 
 async function form(row, unit, stars, { dims, groups }) {
-  const { form: f, dims: own, ranked } = await library.places(row.id, stars), later = f.s !== row.max;
+  const { form: f, dims: own, why } = await library.places(row.id, stars), later = f.s !== row.max;
   const listed = Object.entries(groups).map(([g, title]) => [title, Object.keys(own).filter(k => dims[k].g === g)]).filter(([, keys]) => keys.length);
   const skills = unit.skills.filter(s => s.stars <= f.s), kind = k => skills.filter(s => k(s.kind));
   const stat = Object.entries(f.stats), resist = [...Object.entries(f.elements), ...Object.entries(f.states)];
   return [
     f.late && !row.late && h('div', null, warnings({ late: true })),
-    h('section', null, h('h2', null, `Ranks ${later ? `as ${f.s}★` : ''}`), h('p', { class: 'quiet' }, ranked ? (row.st === 'now' && !later ? 'Among all units that are out.' : 'The place it would take among the units that are out.') : 'Values without ranks.'),
-      h('div', { class: 'groups' }, listed.map(([title, keys]) => h('div', { class: 'group' }, h('h3', null, title), h('ul', null, keys.map(k => h('li', null, ranked ? medal(own[k].r, own[k].tie) : h('span'),
+    h('section', null, h('h2', null, `${why ? 'Values' : 'Ranks'}${later ? ` as ${f.s}★` : ''}`), h('p', { class: 'quiet' }, why ? `Without ranks: ${why}.` : row.st === 'now' ? 'Among all units that are out.' : 'The place it would take among the units that are out.'),
+      h('div', { class: 'groups' }, listed.map(([title, keys]) => h('div', { class: 'group' }, h('h3', null, title), h('ul', null, keys.map(k => h('li', null, !why ? medal(own[k].r, own[k].tie) : h('span'),
         h('a', { href: `#/rank/${k}` }, dims[k].n), h('b', null, amount(dims[k], own[k].v)), bar(own[k]), h('span', { class: 'by' }, entryText(own[k], dims[k]))))))))),
     h('section', null, h('h2', null, 'Stats'), h('p', { class: 'quiet' }, `${f.s}★ level ${f.level}, plus all pots.`),
       h('dl', { class: 'stats' }, stat.map(([k, [v, pots]]) => h('div', null, h('dt', null, k.toUpperCase()), h('dd', null, (v + pots).toLocaleString('en-US'), h('small', null, `${v} + ${pots}`))))),

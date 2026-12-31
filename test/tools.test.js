@@ -9,6 +9,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Library, amount, placeOf } from '../docs/js/lib.js';
 import { register, tools } from '../docs/js/tools.js';
+import { match } from '../docs/js/words.js';
 
 const here = name => fileURLToPath(new URL(name, import.meta.url)), folder = mkdtempSync(join(tmpdir(), 'ffbe-'));
 execFileSync('python3', [here('frozen.py'), folder]);
@@ -64,6 +65,11 @@ test('words lead to dimensions', async () => {
   for (const nothing of ['magic resistance down', 'ignore defense', 'xyzzy', 'all', 'an', 'the best unit', '']) assert.deepEqual(await library.dimensions(nothing), [], nothing);
 });
 
+test('words mean the same when the window of planned units moves', () => {
+  const none = { ...index, dims: Object.fromEntries(Object.entries(index.dims).map(([k, d]) => [k, { ...d, has: 0, hasAll: 0 }])) };
+  for (const text of ['damage', 'reduce damage', 'killer', 'buffs', 'break immunity', 'imbue', 'resistance', 'cure']) assert.deepEqual(match(none, text), match(index, text), text);
+});
+
 test('every dimension is found by its own name, and so are its units', async () => {
   for (const [key, d] of Object.entries(index.dims)) {
     assert.equal((await library.dimensions(d.n))[0], key, d.n);
@@ -71,10 +77,9 @@ test('every dimension is found by its own name, and so are its units', async () 
   }
 });
 
-test('with the planned units a unit counts with its last form', async () => {
-  const later = await library.search({ query: 'raise', planned: true }), today = await library.search({ query: 'raise' });
-  assert.ok(later.length > today.length && later.some(u => u.n === 'Fina') && !today.some(u => u.n === 'Fina'), 'Fina learns Raise at 6★');
-  assert.ok((await library.search({ query: 'Vaan', stars: 6, planned: true })).length > 0 && (await library.search({ query: 'Vaan', stars: 6, status: 'now' })).length === 0);
+test('a unit is found by what it can do now, or when it comes out', async () => {
+  assert.ok(!(await library.search({ query: 'raise' })).some(u => u.n === 'Fina'), 'Fina learns Raise at 6★');
+  assert.ok(!(await library.search({ query: 'Vaan', stars: 6 })).some(u => u.n === 'Vaan') && (await library.search({ query: 'Vaan', stars: 5 }))[0].n === 'Vaan');
 });
 
 test('effects are asked for in many words', async () => {
@@ -134,7 +139,23 @@ test('a unit whose numbers will not stay is not ranked', async () => {
   assert.match(got.warning, /not ranked/);
   assert.ok(!got.ranked_among && !u.top);
   const early = await call('get_unit', { unit: 'Lightning', stars: 5 });
-  assert.ok(early.ranked_among && !early.warning, 'its 5★ form has early numbers and places');
+  assert.ok(!early.warning && early.not_ranked, 'its 5★ form has early numbers');
+});
+
+test('what is not out within two patches has values without places', async () => {
+  for (const input of [{ unit: 'Ling' }, { unit: 'Warrior of Light', stars: 6 }, { unit: 'Vaan', stars: 6 }]) {
+    const got = await call('get_unit', { ...input, detail: 'full' });
+    assert.ok(got.not_ranked && !got.ranked_among && Object.values(got.ranks).length > 10 && !Object.values(got.ranks).some(x => x.startsWith('#')), JSON.stringify(input));
+  }
+  const short = await call('get_unit', { unit: 'Warrior of Light', stars: 6 });
+  assert.match(short.ranks.break_def, /^45%, /, 'the values of the form that was asked for');
+  const undated = await call('get_unit', { unit: index.units.find(u => u.st === 'files' && !u.late).id });
+  assert.ok(/no release date/.test(undated.not_ranked) && Object.values(undated.ranks).length && !Object.values(undated.ranks).some(x => x.startsWith('#')));
+  const { units } = await call('compare_units', { units: ['Ling', 'Vaan', 'Warrior of Light'] });
+  assert.deepEqual(units.map(u => Boolean(u.not_ranked)), [true, false, false]);
+  const { next } = await call('new_units', { patches: 4 });
+  assert.deepEqual(next.map(p => p.units.every(u => u.best_ranks)), [true, true, false, false]);
+  assert.match((await call('get_unit', { unit: 'Warrior of Light' })).ranked_among, /as if it were out today/);
   assert.match((await call('get_unit', { unit: 'White Knight Noel', stars: 7 })).warning, /not ranked/, 'also a later form of a unit that is out');
 });
 
@@ -142,11 +163,15 @@ test('rankings, givers, comparisons', async () => {
   const { top, of } = await call('rank_dimension', { dimension: 'magic', limit: 3 });
   assert.deepEqual([top.length, top[0].rank, of], [3, 1, ranks.now]);
   const planned = await call('rank_dimension', { dimension: 'magic', include_planned: true });
-  assert.ok(planned.of > ranks.now && planned.top.some(x => x.not_out_before || x.as), 'it says who is not out yet');
-  const fryevia = (await call('rank_dimension', { dimension: 'hybrid', include_planned: true })).top.find(x => x.unit === 'Fryevia');
-  assert.deepEqual([fryevia.not_out_before, fryevia.as], ['2027-03-27', '6★ from 2027-11-20'], 'it comes out as 5★, but counts as 6★');
+  assert.ok(planned.of > ranks.now && !planned.top.some(x => x.unit === 'Fryevia'), 'she comes after the next two patches');
+  const cover = (await call('rank_dimension', { dimension: 'cover_physical', include_planned: true })).top.find(x => x.unit === 'Warrior of Light');
+  assert.deepEqual([cover.not_out_before, cover.value, cover.target], ['2027-01-16', '30%', 'one ally'], 'not the cover of his 6★ form');
   const { results } = await call('who_gives', { effect: 'dispel', limit: 2 });
   assert.equal(results[0].dimension, 'dispel');
+  assert.ok((await call('who_gives', { effect: 'damage' })).results.every(r => r.units_with_it), 'what nobody has does not push out the rest');
+  const today = await call('rank_dimension', { dimension: 'drops' }), soon = await call('rank_dimension', { dimension: 'drops', include_planned: true });
+  assert.deepEqual([today.also_in_next_patches, soon.top.map(x => x.unit), soon.also_in_next_patches], ['1 unit of the next two patches; include_planned ranks them', ['Locke'], undefined]);
+  assert.match((await call('who_gives', { effect: 'reraise', include_planned: true })).results[0].also_without_rank, /^\d+ units without a rank/);
   await assert.rejects(call('who_gives', { effect: 'xyzzy' }), /list_dimensions/);
   assert.match((await call('who_gives', { effect: 'poison damage' })).note, /come closest/);
   assert.equal((await call('who_gives', { effect: 'def break' })).note, undefined);
