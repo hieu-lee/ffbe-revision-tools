@@ -43,7 +43,7 @@ def five(against=None, *others):
 def gain(one, plan=None, team_=None, only=team.PARTS):
     """How many times as strong the team gets."""
     team_ = team_ or five()
-    return exp(power(team_, one, {0: 10} if plan is None else plan, [team_.chained(one, s) for s in one['skills']], only) - power(team_))
+    return exp(power(team_, team.Beside(team_, one), {0: 10} if plan is None else plan, only) - power(team_))
 
 
 class Fight(unittest.TestCase):
@@ -79,7 +79,7 @@ class Fight(unittest.TestCase):
         self.assertGreater(gain({**tank, 'free': [['cover_physical', 50, 'ally', 1]]}, {}, five(hard, weak)), gain(tank, {}, five(hard, weak)) + .01)
 
     def test_what_a_unit_has_for_itself_adds_up(self):
-        draws = lambda *traits: team.drawn(team.brought(unit(skill(['provoke', 40, 3, 'self']), free=[['provoke', v, 'self', 1] for v in traits]), {0: 10}, boss()))[0][1]
+        draws = lambda *traits: team.drawn(team.brought(team.pieces(unit(skill(['provoke', 40, 3, 'self']), free=[['provoke', v, 'self', 1] for v in traits]), boss()), {0: 10}))[0][1]
         self.assertAlmostEqual(draws(), .4 + .6 / 6)
         self.assertAlmostEqual(draws(20, 10), .7 + .3 / 6)
         light = boss(mean=[0, 120000, 0, 0], turns=[[0, 120000, 0, 0, 0]] * 12, uses={'light': 1})
@@ -93,7 +93,7 @@ class Fight(unittest.TestCase):
 
     def test_less_damage_counts_only_for_the_turns_of_the_cover(self):
         guard = unit(skill(['cover_physical', 100, 4, 'allies'], ['covered_physical', 80, 4, 'self'], ['cover_magic', 100, 2, 'allies'], ['covered_magic', 80, 2, 'self']))
-        true, felt = team.drawn(team.brought(guard, {0: 1}, boss()))
+        true, felt = team.drawn(team.brought(team.pieces(guard, boss()), {0: 1}))
         for kind, share in ((0, .4), (1, .2)):
             self.assertAlmostEqual(true[kind], 1 / 6 + 5 / 6 * share)
             self.assertAlmostEqual(felt[kind], 1 / 6 + 5 / 6 * share * .2, msg='a fifth of the damage')
@@ -103,6 +103,12 @@ class Fight(unittest.TestCase):
         stop, paralysis = (gain(unit(skill([d, 100, n, 'enemy'])), {0: 1}, five(weak)) for d, n in (('inflict_stop', 2), ('inflict_paralysis', 0)))
         self.assertAlmostEqual(stop, paralysis, places=9, msg='two turns are lost')
         self.assertGreater(stop, 1)
+
+    def test_a_dispel_takes_the_buffs_of_the_boss_away(self):
+        proud = boss(buffs={'atk': 0, 'def': 100, 'mag': 0, 'spr': 100})
+        once, often = (gain(unit(skill(['dispel', 1, 0, 'enemy'])), {0: n}, five(proud), ('control',)) for n in (1, 4))
+        self.assertAlmostEqual(once, 2 / 1.7, places=3, msg='three turns of ten')
+        self.assertAlmostEqual(often, 2, places=3)
 
     def test_a_gauge_that_is_given_away_was_filled_before(self):
         three, ten = (gain(unit(skill(['entrust', 1, 0, 'other ally'])), {0: n}) for n in (3, 10))
@@ -170,7 +176,7 @@ class Fight(unittest.TestCase):
 
     def test_an_attack_of_several_elements_meets_the_mean_of_the_resistances(self):
         wall = boss(elements={'fire': 50, 'earth': 100})
-        d = lambda elements: team.damage(unit(skill(d=1000, e=elements)), {0: 10}, wall)[0]
+        d = lambda elements: team.damage(team.blows(unit(skill(d=1000, e=elements)), wall), {0: 10})[0]
         self.assertAlmostEqual(d({'fire': .5, 'earth': .5}), 250)
         self.assertAlmostEqual(d({'fire': 1}), 500)
 
@@ -275,11 +281,21 @@ class Chains(unittest.TestCase):
         kunai = (42, 50, 58, 66, 74, 82)
         self.assertEqual(team.pair(kunai, kunai, 0, 1, 1)[2], 2.9)
         self.assertEqual(team.pair(kunai + tuple(range(90, 200, 8)), kunai + tuple(range(90, 200, 8)), 0, 1, 1)[2], 3, 'not more than 300%')
-        self.assertEqual(team.chain([((10,), none, 100)]), 0, 'nobody chains alone')
 
     def test_the_third_strikes_at_the_end_of_the_chain(self):
         kunai, one = ((42, 50, 58, 66, 74, 82), frozenset(), 1000), ((40,), frozenset(), 3000)
-        self.assertGreater(team.chain([kunai, kunai, one]) - team.chain([kunai, kunai]), 2.9 * 3000)
+        self.assertGreater(team.link(kunai, kunai, [one])[0] - team.link(kunai, kunai, [])[0], 2.9 * 3000)
+        finisher, chains = unit(skill(d=3000, f=[40])), unit(skill(d=1000, f=[42, 50, 58, 66, 74, 82]))
+        alone, behind = (five(None, *some).chained(finisher, finisher['skills'][0]) for some in ((), (chains, chains)))
+        self.assertGreater(behind, alone + 2 * 3000)
+
+    def test_a_unit_makes_the_chain_with_whom_it_fits_best(self):
+        odd, fits = (unit(skill(d=1000, f=f)) for f in ([10, 90], [42, 50, 58, 66]))
+        new = unit(skill(d=1000, f=[42, 50, 58, 66]))
+        group = five(None, fits)
+        makes, _ = team.link(((42, 50, 58, 66), frozenset(), 1000), group.strikes[0], group.strikes[1:])
+        self.assertAlmostEqual(group.chained(new, new['skills'][0]), makes - group.chain)
+        self.assertGreater(makes - group.chain, five(None, odd).chained(new, new['skills'][0]))
 
 
 class Plans(unittest.TestCase):
@@ -305,6 +321,24 @@ class Plans(unittest.TestCase):
         plans = team.settle(units, weak, ['healer'], [i for i in units if i != 'healer'])
         self.assertTrue(5 < weak[0]['strength'] < 40, weak[0]['strength'])
         self.assertGreater(plans['guard'].get(1, 0), 0, 'the guard protects the team')
+
+    def test_a_boss_that_hits_one_unit_hard_is_as_strong_as_two_falls(self):
+        units = {f'f{n}': {**FIGHTER, 'hp': 1500} for n in range(6)} | {'healer': unit(skill(['heal', 3000, 0, 'allies']), hp=1500, healer=True)}
+        hard = boss(mean=[0, 0, 40000, 0], turns=[[0, 0, 1, 40000, 0]] * 12)
+        plans, tries = {i: {0: 10} for i in units}, [['healer', 'f0', 'f1', 'f2', 'f3']]
+        group = Team([units[i] for i in tries[0]], [plans[i] for i in tries[0]], hard)
+        hard['strength'] = strength = team.stands_just(units, plans, tries, hard)
+        _, falls, lasts = team.stands(group, {})
+        self.assertAlmostEqual(falls, team.FALLS, delta=.05)
+        self.assertGreater(lasts, 1, 'the HP of the team would last')
+        hard['strength'] = strength + .1
+        self.assertGreater(team.stands(group, {})[1], team.FALLS)
+
+    def test_skills_with_one_name_are_told_together(self):
+        twins = unit(skill(d=3000) | {'uses': 2}, skill(d=2000) | {'uses': 3}, skill(d=1000) | {'n': 'Other'})
+        units = {**{f'f{n}': FIGHTER for n in range(6)}, 'twins': twins}
+        (does,) = [does for i, _, _, does in team.fight(units, {i: {0: 10} if i != 'twins' else {0: 2} for i in units}, [], ([f'f{n}' for n in range(6)], boss())) if i == 'twins']
+        self.assertEqual(does, {'Skill': 5, 'Other': 5})
 
     def test_the_parts_make_the_whole(self):
         units = {str(i): unit(skill(d=800 + 100 * i, f=[40 + i])) for i in range(6)} | {'b': unit(skill(['break_def', 40, 3, 'enemy'], ['break_atk', 40, 3, 'enemy'], d=500)), 'h': unit(skill(['heal', 900, 0, 'allies']), skill(d=300), healer=1)}

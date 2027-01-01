@@ -12,7 +12,7 @@ from pathlib import Path
 
 import effects as fx
 import tables as t
-from team import filled
+from team import filled, plain
 from units import dump
 
 ROOT = Path(__file__).parent.parent
@@ -144,7 +144,7 @@ def profile(name, row, together, rules, skills, known):
     return {'n': name, 'level': int(row[LEVEL]), 'hp': int(row[HP]), 'def': int(row[DEF]), 'spr': int(row[SPR]), 'actions': round(len([s for d in turns for s in d]) / len(turns), 1), 'race': RACES[int(row[RACE])],
             'others': round(together / int(row[HP]) - 1, 2), 'elements': {e: int(x) for e, x in zip(fx.ELEMENTS, row[ELEMENTS].split(',')) if int(x)},
             'ailments': {**{x: bounded(v) for x, v in zip(fx.STATES, resists[0])}, 'stop': bounded(resists[1][4])}, 'stats': [bounded(x) for x in resists[1][:4]],
-            'inflicts': {x: round(inflicts[x], 2) for x in fx.STATES}, 'buffs': {x: round(min(100, filled(buffs[x], float))) for x in ('atk', 'def', 'mag', 'spr')}, 'uses': {e: round(v / magic, 2) for e, v in uses.items()},
+            'inflicts': {x: round(inflicts[x], 2) for x in fx.STATES}, 'buffs': {x: round(min(100, filled(buffs[x], plain))) for x in ('atk', 'def', 'mag', 'spr')}, 'uses': {e: round(v / magic, 2) for e, v in uses.items()},
             'mean': [round(mean(sums, i)) for i in (0, 1, 3, 4)],
             'turns': [[round(mean(p, 0)), round(mean(p, 1)), round(mean(p, 2), 2), round(mean(p, 3) / max(mean(p, 2), .01)), round(mean(p, 4) / max(mean(p, 2), .01))] for p in parts]}
 

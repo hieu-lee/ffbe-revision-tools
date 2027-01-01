@@ -242,7 +242,7 @@ def planned(units, status):
 
 def worths(units, status):
     """{key, units: {id: what team.py says about it}} for the units that are ranked, as it is kept in data/worth.json. It is calculated again only when
-    something in it has changed: that takes some minutes."""
+    something in it has changed: that takes about half a minute."""
     p, kits = planned(units, status), read(ROOT / 'data/kits.json')
     chosen = {i: kits[i][max((s for s in kits[i] if int(s) <= p.most(i)), key=int)] for i in p.both}
     key, kept = team.key(chosen), read(WORTH, {})
