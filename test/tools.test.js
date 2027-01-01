@@ -47,7 +47,7 @@ test('values are written with their unit', () => {
 
 test('a higher value for fewer units says so', async () => {
   const { top } = await call('rank_dimension', { dimension: 'heal', limit: 5 });
-  assert.match(top.find(x => x.unit === 'Roselia').highest, /for one ally with Curada, every turn$/);
+  assert.match(top.find(x => x.unit === 'Fina').highest, /for one ally with Curada, every turn$/);
 });
 
 test('units are found by name, part of a name, id and accent', async () => {
