@@ -8,13 +8,16 @@ from calendar import monthrange
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
+from typing import NamedTuple
 
+import team
 from dims import DIMS, GROUPS, MAIN
 from effects import STATES
 
 ROOT = Path(__file__).parent.parent
 NEAR = 2  # the ranking with planned units looks so many months ahead
-POINTS = {1: 10, 2: 8, 3: 6, 4: 4, 5: 4, 6: 2, 7: 2, 8: 2, 9: 2, 10: 2}
+NOTES = {('20100010', 5): 'His Full Break is the same skill as Vaan\'s, 30% on all four stats for three turns, so he stands near him. None of his 6★ skills counts yet.'}  # (unit, stars): what its page says about its place
+WORTH = ROOT / 'data/worth.json'
 TARGET = {'self': 'itself', 'ally': 'one ally', 'other ally': 'another ally', 'allies': 'all allies', 'other allies': 'all other allies', 'everyone': 'everyone',
           'enemy': 'one enemy', 'enemies': 'all enemies', 'random enemy': 'enemies at random', 'random ally': 'a random ally'}
 
@@ -88,16 +91,6 @@ def ranks(pool):
             table.append(entry)
         out[d] = table
     return out
-
-
-def points(table):
-    """{id: points} from the main dimensions: 10 for the best place, 8, 6, 4, 4, then 2 up to the tenth. Those who tie share what their places give."""
-    out = defaultdict(float)
-    for d in MAIN:
-        for e in table.get(d, []):
-            tie = e.get('tie', 1)
-            out[e['id']] += sum(POINTS.get(p, 0) for p in range(e['r'], e['r'] + tie)) / tie
-    return {i: round(x, 1) for i, x in out.items()}
 
 
 def places(scores):
@@ -208,8 +201,22 @@ def months_after(day, months):
     return f'{year}-{month:02}-{min(date_, monthrange(year, month)[1]):02}'
 
 
-def site(units, status, history, tables):
-    """{file name: content}"""
+class Planned(NamedTuple):
+    units: dict  # without those of which the files only have higher forms
+    released: dict
+    now: dict  # {id: dims} of the units that are out and ranked
+    both: dict  # the same with those of the next two months
+    soon: dict  # {id: date}
+    most: object  # most(id): the stars a unit has today, or comes out with
+    schedule: list
+    coming: list
+    window: list
+    stars: dict
+    unknown: list
+
+
+def planned(units, status):
+    """What follows from the schedule and the units that are out: which form of which unit is ranked, and the patches to come."""
     find = finder(units)
     dates, stars, unknown = plan(status['schedule'], find)
     units = {i: u for i, u in units.items() if form(u, status['units'].get(i, {}).get('max', 9))}  # numbers of more stars than it has would mislead
@@ -222,7 +229,7 @@ def site(units, status, history, tables):
         ids = list(dict.fromkeys(filter(None, (find(n) for item in p['items'] for n in item.get('names', [])))))
         ups = [[find(n), s] for item in p['items'] for n, s in item.get('stars', []) if find(n)]
         schedule.append({'date': p['date'], 'name': p['name'], 'units': ids, 'stars': ups, 'other': [('Espers ' if x['kind'] == 'esper' else '') + x['text'] for x in p['items'] if x['kind'] not in ('banner', 'awakening')]})
-    most = lambda i: status['units'][i]['max'] if i in status['units'] else units[i]['cap']  # the stars it has today, or comes out with
+    most = lambda i: status['units'][i]['max'] if i in status['units'] else units[i]['cap']
     recent = (date.fromisoformat(status['day']) - timedelta(days=7)).isoformat()  # a patch can be some days late
     missing = lambda p: any(i not in status['units'] for i in p['units']) or any(i in status['units'] and s > most(i) for i, s in p['stars'])
     coming = [p for p in schedule if p['date'] > status['day'] or p['date'] >= recent[:len(p['date'])] and missing(p)]
@@ -230,9 +237,26 @@ def site(units, status, history, tables):
     window = [p for p in coming if p['date'] <= limit[:len(p['date'])]]
     near = {i: form(units[i], most(i)) for p in window for i in p['units'] if i not in status['units']}
     both = now | {i: f['dims'] for i, f in near.items() if not f.get('late')}
+    return Planned(units, released, now, both, soon, most, schedule, coming, window, stars, unknown)
+
+
+def worths(units, status):
+    """{key, units: {id: what team.py says about it}} for the units that are ranked, as it is kept in data/worth.json. It is calculated again only when
+    something in it has changed: that takes some minutes."""
+    p, kits = planned(units, status), read(ROOT / 'data/kits.json')
+    chosen = {i: kits[i][max((s for s in kits[i] if int(s) <= p.most(i)), key=int)] for i in p.both}
+    key, kept = team.key(chosen), read(WORTH, {})
+    if kept.get('key') != key:
+        print(f'{len(chosen)} units in {team.TEAMS} teams', flush=True)
+        kept = {'key': key, 'units': team.worth(chosen, read(ROOT / 'data/bosses.json'))}
+    return kept
+
+
+def site(units, status, history, tables, worth):
+    """{file name: content}. worth: the units that `worths` gives."""
+    units, released, now, both, soon, most, schedule, coming, window, stars, unknown = planned(units, status)
     tables_now, tables_all = ranks(now), ranks(both)
-    score_now, score_all = ({i: points_.get(i, 0) for i in pool} for points_, pool in ((points(tables_now), now), (points(tables_all), both)))
-    place_now, place_all = places(score_now), places(score_all)
+    place_now, place_all = (places({i: team.percent(worth[i]['v']) for i in pool if i in worth}) for pool in (now, both))
     own = defaultdict(dict)
     for d, rows in tables_now.items():
         for e in rows:
@@ -248,8 +272,8 @@ def site(units, status, history, tables):
                'el': [d[7:] for d in f['dims'] if d.startswith('damage_')], 'has': sorted(order[d] for d in f['dims'])}
         if s:
             row['since'] = s['since']
-            if i in now:
-                row |= {'pts': score_now.get(i, 0), 'place': place_now[i], 'tie': list(place_now.values()).count(place_now[i])}
+            if i in place_now:
+                row |= {'place': place_now[i], 'tie': list(place_now.values()).count(place_now[i])}
             if s['since'] > tables['tables']:
                 row['early'] = True  # the numbers are older than its release
             if s.get('away'):
@@ -271,7 +295,13 @@ def site(units, status, history, tables):
             row['hl'] = highlights(f['dims'])
             if i in both:
                 row['top'] = best(own[i] if s else would(f['dims'], tables_now))
-                row |= {'ptsAll': score_all.get(i, 0), 'placeAll': place_all[i], 'tieAll': list(place_all.values()).count(place_all[i])}
+            if i in place_all:
+                whole, total = team.percent(worth[i]['v']), sum(worth[i]['parts'])
+                each = whole / total if abs(total) > .05 else 100  # near zero the parts are percents by themselves
+                row |= {'placeAll': place_all[i], 'tieAll': list(place_all.values()).count(place_all[i]), 'worth': whole, 'does': worth[i]['does'],
+                        'parts': [round(each * x) for x in worth[i]['parts']]}
+                if (i, top) in NOTES:
+                    row['note'] = NOTES[i, top]
         rows.append(row)
     for i, s in status['units'].items():  # out, but not in the files that this site was made from
         if i not in units:
@@ -313,7 +343,10 @@ def load():
 
 
 def main():
-    files = site(*load())
+    found = load()
+    kept = worths(*found[:2])
+    files = site(*found, kept['units'])
+    dump(kept, WORTH)
     for name, value in files.items():
         dump(value, ROOT / 'docs/data' / name)
     return files

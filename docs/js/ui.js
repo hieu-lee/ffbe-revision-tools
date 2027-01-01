@@ -1,5 +1,5 @@
 // DOM helpers and the pieces that several pages share.
-import { Library, TARGETS, amount, highest, share, uptime } from './lib.js';
+import { Library, PARTS, TARGETS, amount, highest, share, signed, uptime } from './lib.js';
 
 export const library = new Library(async path => {
   const answer = await fetch(`data/${path}`);
@@ -76,7 +76,8 @@ export const lines = texts => h('ul', { class: 'lines' }, texts.map(t => {
 export const warnings = u => [
   u.away && `Can no longer be had since ${day(u.away)}.`,
   u.late ? 'The game files hold the numbers this unit had in the last years of the original game. ReVision gave the units it released their early numbers back, so expect much less. It is not ranked until its numbers are known.' :
-    u.stale ? `Update ${u.changed[0]} changed this unit after these numbers were read from the game.` : u.early && 'These numbers were read from the game before the release of the unit and may have changed.',
+    u.stale ? `Update ${u.changed[0]} changed this unit after these numbers were read from the game.` : u.early ? 'These numbers were read from the game before the release of the unit and may have changed.' :
+      u.st !== 'now' && 'These numbers are from the game files. The unit is not released yet, and they may change.',
 ].filter(Boolean).map(text => h('p', { class: 'warn' }, text));
 
 /** The newest call wins: `const newest = turns()` once, then in each call `const fresh = newest(); .. if (!fresh()) return;` after each wait. */
@@ -101,6 +102,10 @@ export function drawer(body, draw) {
     }
   };
 }
+
+/** What the worth of a unit is made of: "Damage +45%, Support +47%, ..", with bars on the scale of the strongest of `units`. */
+export const parts = (u, units = [u]) => h('ul', { class: 'parts' }, PARTS.map((name, i) => [name, u.parts[i]]).filter(([, v]) => v).map(([name, v]) => h('li', { style: { '--w': `${Math.max(0, Math.min(100, 100 * v / Math.max(1, ...units.flatMap(x => [x.worth ?? 0, ...x.parts ?? []]))))}%` } },
+  h('span', null, sentence(name)), h('b', null, signed(v)), h('i', { 'aria-hidden': 'true' }))));
 
 /** A unit in some lines: for the news. */
 export const card = (u, dims) => h('article', { class: 'card' },

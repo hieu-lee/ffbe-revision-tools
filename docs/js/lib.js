@@ -2,6 +2,11 @@
 import { fold, match } from './words.js';
 
 export const ELEMENTS = ['fire', 'ice', 'lightning', 'water', 'wind', 'earth', 'light', 'dark'];
+/** "+12%", "-4%" */
+export const signed = n => `${n > 0 ? '+' : ''}${n}%`;
+/** What the worth of a unit is made of, in the order of `parts` in index.json. */
+export const PARTS = ['damage', 'support', 'defence', 'healing', 'control'];
+export const ROLES = ['physical attacker', 'magic attacker', 'physical tank', 'magic tank', 'healer', 'support', 'breaker', 'versatile'];
 export const TARGETS = {
   self: 'itself', ally: 'one ally', 'other ally': 'another ally', allies: 'all allies', 'other allies': 'all other allies', everyone: 'everyone',
   enemy: 'one enemy', enemies: 'all enemies', 'random enemy': 'enemies at random', 'random ally': 'a random ally',

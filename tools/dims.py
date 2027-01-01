@@ -1,4 +1,4 @@
-"""The dimensions that units are ranked in: key -> (group, name, unit of the value). MAIN ones count for the overall score."""
+"""The dimensions that units are ranked in: key -> (group, name, unit of the value). The MAIN ones are the columns that the table of units shows first."""
 from effects import ELEMENTS, RACES, STATES
 
 GROUPS = {

@@ -13,6 +13,10 @@ def load():
     return units, build.read(ROOT / 'test/status.json'), [], tables | {'tables': '2026-12-29'}
 
 
+# What team.py gave for the units of that day. Any other unit gets some worth too, so that the tests can let it come out.
+WORTH = {p.stem: {'v': .1, 'parts': [.1, 0, 0, 0, 0], 'does': [['Attack', 10]]} for p in (ROOT / 'docs/data/units').glob('*.json')} | build.read(ROOT / 'test/worth.json')['units']
+
+
 if __name__ == '__main__':
-    for name, value in build.site(*load()).items():
+    for name, value in build.site(*load(), WORTH).items():
         build.dump(value, Path(sys.argv[1]) / name)

@@ -108,6 +108,7 @@ class Out:
     facts: list = field(default_factory=list)
     hits: list = field(default_factory=list)
     links: list = field(default_factory=list)
+    sings: int = 0  # turns in which the singer cannot act
 
 
 class Effect:
@@ -355,6 +356,7 @@ def _(e):
     out = strike(e, e[2], STATS[int(e[1]) - 1] if 0 < e[1] < 5 else 'atk', f"{lasting(lasts)}{' while singing' if e.kind == '131' else ''}, each turn", over=max(1, min(lasts, 20)))
     for hit in out.hits:
         hit.power = {k: v * hit.over for k, v in hit.power.items()}
+    out.sings = lasts if e.kind == '131' else 0
     return out
 
 
@@ -390,7 +392,7 @@ def _(e):
         return Out()
     sing = ' (sings, cannot act meanwhile)' if e.kind == '58' else ''
     facts = [(f'break_{s}', -x, lasts) for s, x in zip(STATS, v) if x < 0] if e.foe else [(f'buff_{s}', x, lasts) for s, x in zip(STATS, v) if x > 0]
-    return Out(grouped(v, upper) + lasting(lasts) + sing, facts)
+    return Out(grouped(v, upper) + lasting(lasts) + sing, facts, sings=lasts if sing else 0)
 
 
 @on(False, '24')
@@ -500,8 +502,10 @@ def _(e):
 def covering(e, who, low, high, chance, lasts, kind):
     dims = {0: ('cover_physical', 'cover_magic'), 1: ('cover_physical',), 2: ('cover_magic',)}[int(kind)]
     names = {0: 'all', 1: 'physical', 2: 'magic'}[int(kind)]
-    return Out(f"{tidy(chance)}% chance to take {names} damage for {who}{f', reduced by {spread(low, high)}%' if high else ''}{lasting(lasts)}",
-               [(d, chance, lasts, 'allies' if who.startswith('all') else 'ally') for d in dims])
+    out = Out(f"{tidy(chance)}% chance to take {names} damage for {who}{f', reduced by {spread(low, high)}%' if high else ''}{lasting(lasts)}",
+              [(d, chance, lasts, 'allies' if who.startswith('all') else 'ally') for d in dims])
+    out.covered = (low + high) / 2  # percent less for what it takes
+    return out
 
 
 @on(False, '96')
@@ -736,7 +740,7 @@ def _(e):
     lasts = turns(e[4])
     per = 1 if lasts >= FOREVER else max(1, lasts)
     sing = ' (sings, cannot act meanwhile)' if e.kind == '56' else ''
-    return Out(f"heals {tidy(e[3] / per)} HP{f' + {tidy(e[1] / per)}% of healing power' if e[1] else ''} each turn{lasting(lasts)}{sing}", [('regen', (e[3] / per, e[1] / per, 1), lasts)])
+    return Out(f"heals {tidy(e[3] / per)} HP{f' + {tidy(e[1] / per)}% of healing power' if e[1] else ''} each turn{lasting(lasts)}{sing}", [('regen', (e[3] / per, e[1] / per, 1), lasts)], sings=lasts if sing else 0)
 
 
 @on(False, '30', '57')
@@ -744,7 +748,7 @@ def _(e):
     lasts = turns(e[4])
     per = 1 if lasts >= FOREVER else max(1, lasts)
     sing = ' (sings, cannot act meanwhile)' if e.kind == '57' else ''
-    return Out(f"restores {tidy(e[3] / per)} MP{f' + {tidy(e[1] / per)}% of healing power' if e[1] else ''} each turn{lasting(lasts)}{sing}", [('refresh', (e[3] / per, e[1] / per, 1), lasts)])
+    return Out(f"restores {tidy(e[3] / per)} MP{f' + {tidy(e[1] / per)}% of healing power' if e[1] else ''} each turn{lasting(lasts)}{sing}", [('refresh', (e[3] / per, e[1] / per, 1), lasts)], sings=lasts if sing else 0)
 
 
 @on(False, '4')

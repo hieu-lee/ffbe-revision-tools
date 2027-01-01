@@ -1,10 +1,9 @@
 // The table of all units against the dimensions, with ranks, filters and sorting.
-import { ELEMENTS, amount, plural, uptime } from '../lib.js';
+import { ELEMENTS, ROLES, amount, plural, signed, uptime } from '../lib.js';
 import { choice, drawer, h, icon, library, medal, select, sentence, setQuery, unitLink } from '../ui.js';
 
 const picked = new Set(); // units to compare: they stay while the reader looks at one of them
 const PART = 120; // rows drawn at once; more would make a phone wait
-const ROLES = ['physical attacker', 'magic attacker', 'physical tank', 'magic tank', 'healer', 'support', 'breaker', 'versatile'];
 
 export default async function ({ query }) {
   const { units, dims, groups } = await library.load(), order = Object.keys(dims); // what `has` of a unit counts in
@@ -38,7 +37,7 @@ export default async function ({ query }) {
       h('tbody', null, rows.slice(0, most).map(u => h('tr', null,
         h('th', { scope: 'row' }, h('div', { class: 'who' }, !u.nodata && h('input', { type: 'checkbox', 'aria-label': `Compare ${u.n}`, checked: picked.has(u.id), onchange: event => pick(u.id, event.target) }), h('a', { href: unitLink(u) }, icon(u), h('span', null, u.n, ' ',
           h('small', null, `${u.max}★ ${all ? u.date ?? (u.st === 'now' ? 'out' : 'no date') : u.roles[0] ?? ''}`))))),
-        h('td', null, overall(u) < Infinity ? medal(overall(u), all ? u.tieAll : u.tie, `${all ? u.ptsAll : u.pts} points`) : h('span', { class: 'none' }, u.late ? 'not final' : 'not ranked')),
+        h('td', null, overall(u) < Infinity ? [medal(overall(u), all ? u.tieAll : u.tie), h('small', null, signed(u.worth))] : h('span', { class: 'none' }, u.late ? 'not final' : 'not ranked')),
         keys.map(k => {
           const e = cell.get(k).get(u.id);
           return h('td', { title: e && `${e.by}, ${uptime(e)}` }, e ? [medal(e.r, e.tie), h('small', null, amount(dims[k], e.v)), e.u < 0.995 && h('small', { class: 'part' }, `${Math.round(e.u * 100)}%`)] : h('span', { class: 'none' }, u.has.includes(order.indexOf(k)) ? 'yes' : '-'));

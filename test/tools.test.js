@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { Library, amount, placeOf } from '../docs/js/lib.js';
+import { Library, amount, placeOf, signed } from '../docs/js/lib.js';
 import { register, tools } from '../docs/js/tools.js';
 import { match } from '../docs/js/words.js';
 
@@ -139,7 +139,7 @@ test('a unit whose numbers will not stay is not ranked', async () => {
   assert.match(got.warning, /not ranked/);
   assert.ok(!got.ranked_among && !u.top);
   const early = await call('get_unit', { unit: 'Lightning', stars: 5 });
-  assert.ok(!early.warning && early.not_ranked, 'its 5★ form has early numbers');
+  assert.ok(/not released yet/.test(early.warning) && early.not_ranked, 'its 5★ form has early numbers');
 });
 
 test('what is not out within two months has values without places', async () => {
@@ -154,9 +154,23 @@ test('what is not out within two months has values without places', async () => 
   const { units } = await call('compare_units', { units: ['Fryevia', 'Vaan', 'Ling'] });
   assert.deepEqual(units.map(u => Boolean(u.not_ranked)), [true, false, false]);
   const { next } = await call('new_units', { patches: 8 });
-  assert.deepEqual(next.map(p => p.units.every(u => u.best_ranks || u.warning)), [true, true, true, true, true]);
-  assert.match((await call('get_unit', { unit: 'Warrior of Light' })).ranked_among, /as if it were out today/);
+  assert.deepEqual(next.map(p => p.units.every(u => u.best_ranks || /not ranked/.test(u.warning))), [true, true, true, true, true]);
+  const light = await call('get_unit', { unit: 'Warrior of Light' });
+  assert.match(light.ranked_among, /as if it were out today/);
+  assert.match(`${light.warning} ${light.about_its_place}`, /not released yet.*same skill as Vaan's/);
   assert.match((await call('get_unit', { unit: 'White Knight Noel', stars: 7 })).warning, /not ranked/, 'also a later form of a unit that is out');
+});
+
+test('a unit tells how much stronger a team gets, and by what', async () => {
+  const vaan = await call('get_unit', { unit: 'Vaan' });
+  assert.equal(vaan.overall, 1 + index.units.filter(u => u.st === 'now' && u.worth > parseInt(vaan.team_gets_stronger_by, 10)).length);
+  assert.deepEqual(Object.keys(vaan.worth), ['damage', 'support', 'defence', 'healing', 'control']);
+  assert.ok(Math.abs(Object.values(vaan.worth).reduce((n, x) => n + parseInt(x, 10), 0) - parseInt(vaan.team_gets_stronger_by, 10)) <= 3, 'the parts make the whole');
+  assert.match(vaan.in_ten_turns[0], /^Full Break \d/);
+  const later = await call('get_unit', { unit: 'Vaan', stars: 6 });
+  assert.deepEqual([later.worth, later.overall, later.team_gets_stronger_by], [undefined, undefined, undefined], 'these are of his 5★ form');
+  assert.match((await call('get_unit', { unit: index.units.find(u => u.st === 'files' && !u.late).id })).warning, /not released yet/);
+  assert.deepEqual([-4, 0, 130].map(signed), ['-4%', '0%', '+130%']);
 });
 
 test('rankings, givers, comparisons', async () => {

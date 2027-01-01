@@ -1,6 +1,6 @@
 // Two to six units side by side.
-import { amount, uptime } from '../lib.js';
-import { drawer, h, icon, library, medal, setQuery, starText, unitLink, warnings } from '../ui.js';
+import { amount, signed, uptime } from '../lib.js';
+import { drawer, h, icon, library, medal, parts, setQuery, starText, unitLink, warnings } from '../ui.js';
 
 export default async function ({ query }) {
   const { dims, groups, units } = await library.load();
@@ -23,9 +23,10 @@ export default async function ({ query }) {
         }));
       })] : [];
     });
+    const whole = h('tr', null, h('th', { scope: 'row' }, 'Makes a team stronger'), us.map(u => h('td', { class: u.placeAll && us.length > 1 && u.worth === Math.max(...us.map(x => x.worth ?? 0)) ? 'won' : null }, u.placeAll ? [h('b', null, signed(u.worth)), parts(u, us)] : h('span', { class: 'none' }, 'not ranked'))));
     const notes = us.map(u => [u, warnings(u)]).filter(([, texts]) => texts.length).map(([u, texts]) => h('div', null, h('h2', null, u.n), texts));
     body.replaceChildren(...notes, h('div', { class: 'matrix compare', tabindex: 0, role: 'region', 'aria-label': 'Comparison' }, h('table', null, h('thead', null, h('tr', null, h('td'), us.map(u => h('th', { scope: 'col' }, icon(u), h('a', { href: unitLink(u) }, u.n), h('small', null, starText(u)),
-      h('button', { type: 'button', class: 'remove', 'aria-label': `Remove ${u.n}`, onclick: async () => { await change(chosen.filter(i => i !== u.id)); add.focus(); } }, 'Remove'))))), h('tbody', null, rows))));
+      h('button', { type: 'button', class: 'remove', 'aria-label': `Remove ${u.n}`, onclick: async () => { await change(chosen.filter(i => i !== u.id)); add.focus(); } }, 'Remove'))))), h('tbody', null, whole, rows))));
   });
   await draw();
   return h('div', { class: 'wide' }, h('h1', null, 'Compare units'), h('p', { class: 'intro' }, 'Ranks are places among the units that are out. A planned unit of the next two months shows the place it would take. Other units show their values without ranks.'),

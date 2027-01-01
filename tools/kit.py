@@ -74,6 +74,8 @@ class Kit:
         """Go through all skills once."""
         self.facts = []  # (dimension, value, turns, target, Use)
         self.commands, self.routes, self.walked = {}, 0, set()
+        self.sings = {}  # {command: turns of its song, in which the unit cannot act}
+        self.covered = {}  # {command: percent less damage for what it takes in the place of others}
         self.casts = []  # multicasts: {times, schools, skills, never, turns, use, always}
         self.stats, self.boosts, self.dual = [], [], []
         self.unknown = set()
@@ -216,6 +218,10 @@ class Kit:
         self.dual += getattr(out, 'dual', [])
         if hasattr(out, 'boost'):
             self.boosts.append(out.boost)
+        if out.sings:
+            self.sings[use.key] = max(self.sings.get(use.key, 0), out.sings)
+        if getattr(out, 'covered', 0):
+            self.covered[use.key] = out.covered
         if hasattr(out, 'cast'):
             self.casts.append({**out.cast, 'use': use, 'always': e.passive})
         if out.hits:

@@ -41,7 +41,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update units, ranks and schedule'
-          git push
+          # While this run calculates, somebody else may push. The next look then finds the same again.
+          git push || { git fetch -q origin ${{ github.ref }}; [ "$(git rev-parse FETCH_HEAD)" != "$(git rev-parse HEAD~1)" ] && echo '::warning::the branch has moved on, the next run commits this'; }
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

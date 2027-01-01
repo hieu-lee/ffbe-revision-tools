@@ -1,6 +1,6 @@
 // One unit: what it is good for, its place in every dimension, and everything it can do.
 import { TARGETS, amount } from '../lib.js';
-import { bar, bestRanks, choice, day, drawer, entryText, h, library, lines, medal, sentence, setQuery, sprite, starText, unitLink, warnings } from '../ui.js';
+import { bar, bestRanks, choice, day, drawer, entryText, h, library, lines, medal, parts, sentence, setQuery, sprite, starText, unitLink, warnings } from '../ui.js';
 import { feed } from './new.js';
 
 /** Says when a skill needs stars that the unit does not have yet, or that the unit is not out. */
@@ -27,10 +27,12 @@ export default async function ({ rest, query }) {
   return h('div', null,
     h('header', { class: 'unit' }, h('div', { class: 'stage' }, sprite(row.img, true)), h('div', null, h('h1', null, row.n),
       h('p', { class: 'quiet' }, `${starText(row)}, ${row.roles.join(', ') || 'no role'}. `, { now: `Out since ${day(row.since ?? index.data)}.`, soon: `Planned for ${row.date && day(row.date)}.`, files: 'In the game files, without a release date.' }[row.st]),
-      row.st === 'now' && h('p', null, row.place && [medal(row.place, row.tie), ` overall, ${row.pts} points. `], row.grade?.pve && `Players give ${row.grade.pve[0]} of 10 (${row.grade.pve[1]} votes).`),
+      h('p', null, row.placeAll && [medal(row.place ?? row.placeAll, row.place ? row.tie : row.tieAll), ` overall${row.place ? '' : ' with the units of the next two months'}. `], row.grade?.pve && `Players give ${row.grade.pve[0]} of 10 (${row.grade.pve[1]} votes).`),
       row.next && h('p', null, 'Awakens later: ', row.next.map(([s, d]) => `${s}★ ${d.length > 7 ? 'on' : 'in'} ${day(d)}`).join(', '), '.'),
       h('p', null, h('a', { href: `#/compare?u=${row.id}` }, 'Compare with others')))),
     warnings(row),
+    row.placeAll && h('section', null, h('h2', null, `Makes a team ${Math.abs(row.worth)}% ${row.worth < 0 ? 'weaker than a plain unit would' : 'stronger'}`), parts(row),
+      h('p', null, 'What it does most in ten turns: ', row.does.map(([name, n], i) => [i > 0 && ', ', h('b', null, name), ` ${n}×`]), '. ', row.note, ' ', h('a', { href: '#/about' }, 'How this is found'))),
     row.hl?.length > 0 && h('section', { class: 'highlights' }, h('h2', null, 'Highlights'), row.top?.length > 0 && bestRanks(row, index.dims, 8), lines(row.hl)),
     forms.length > 1 && h('section', null, h('h2', null, 'Form'), choice('Form', forms.map(f => [String(f.s), `${f.s}★ ${f.s === row.max ? (row.st === 'now' ? 'today' : 'at release') : dates[f.s] ? `from ${day(dates[f.s])}` : 'no date yet'}`]),
       String(stars), v => { stars = Number(v); setQuery({ stars: stars === row.max ? '' : v }); draw(); })),

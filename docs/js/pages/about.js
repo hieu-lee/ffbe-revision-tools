@@ -3,8 +3,7 @@ import { day, h, library } from '../ui.js';
 const p = (...x) => h('p', null, ...x), a = (href, text) => h('a', { href }, text), ul = items => h('ul', { class: 'text' }, items.map(x => h('li', null, x)));
 
 export default async function () {
-  const { tables, now, all, dims, unknown } = await library.load();
-  const main = Object.values(dims).filter(d => d.main).length;
+  const { tables, now, all, unknown } = await library.load();
   return h('div', { class: 'prose' }, h('h1', null, 'How it works'),
     h('h2', null, 'Where the numbers come from'),
     ul([`Skills, stats, equipment and trust rewards: the tables of the game itself, as the ReVision app had them on ${day(tables)}. No number is typed by hand.`,
@@ -16,7 +15,14 @@ export default async function () {
       'The score of an effect is its value times its uptime times its reach. Reach is 1 for all allies or all enemies, 0.9 for all other allies or one enemy, 0.5 for one ally, 0.45 for one other ally, 0.25 for only itself. What only buffs, cures or wards the unit itself is no support and not ranked as such; its healing and protection of itself are. The effect with the best score counts, and a higher value that stands less often or reaches fewer is named beside it.',
       'Attacks are ranked by their damage alone. Their uptime is shown, and "Sustained damage" is the ranking that counts MP.',
       'Units with the same score share the place, and the next place counts them all: 1, 2, 2, 4. "=3" beside a place means that three units share it.',
-      `Overall: points in the ${main} main dimensions, 10 for the first place, then 8, 6, 4 and 4, and 2 for places six to ten. Units that tie share the points of their places. The elements of damage are no main dimensions; imperil counts by its best element, imbue by the number of elements, resistance by the average of all eight.`]),
+      'The table of units first shows the main dimensions. There imperil is that of the best element, imbue the number of elements, and resistance the average of all eight.']),
+    h('h2', null, 'Overall: how much stronger a team gets'),
+    ul([h('span', null, h('b', null, 'Teams. '), `Each of the ${all} units joins 106 teams of a healer and four others, dealt out evenly from the ranked units; a healer takes the place of the healer. Each team meets one of 53 bosses of Story Season 1 and its first trials.`),
+      h('span', null, h('b', null, 'Strength. '), 'The damage of the team in a turn, times how well it lasts through a fight of ten turns. +100% is twice as strong. Below zero the team is weaker than with a plain sixth unit of middle HP, DEF and SPR, most often because this one falls sooner.'),
+      h('span', null, h('b', null, 'Plan. '), 'The unit spends its ten turns in the best way, with its MP, cooldowns and limit gauge. A song takes all of its turns. Traits are free. What protects only itself counts for the hits it takes.'),
+      h('span', null, h('b', null, 'Together. '), 'Only the highest of equal buffs and breaks counts, whoever brings it. Attacks chain by the rules of the game, and the companion can be the same unit.'),
+      h('span', null, h('b', null, 'Danger. '), 'Each boss is as strong as a middle team can just stand: its HP and heals last for the fight, or two units fall, whichever comes first. Healing at once after a bad turn, raising, curing and taking hits for weak units all count.')]),
+    p('The stats, resistances and skills of the bosses are those of the original game, played by the rules in the files of ReVision. 7 of the 53 stand with others, which only attacks on all enemies hit as well; ordinary waves fall in a turn or so to any team and are left out. Assumed are ten turns, five turns of poison, two lost turns for an ailment, and a turn for an item that revives. Better equipment, espers and the Arena are not in it.'),
     h('h2', null, 'Uptime'),
     p('The share of 20 turns in which an effect stands when the unit does nothing but keep it up. It repeats the skill as soon as it has run out, if MP, cooldown and limit gauge allow.'),
     ul(['MP: the highest MP with pots and its own traits, plus what it restores by its own traits. No ethers, no help from others.', 'Limit gauge: 3 crystals a turn, more with traits that fill it. That is about 50 hits of the team a turn, a crystal for every third hit, shared by six units.',

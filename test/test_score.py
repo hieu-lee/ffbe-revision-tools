@@ -305,7 +305,7 @@ class Pool(unittest.TestCase):
 
     def test_a_unit_file_is_complete(self):
         game = Game({'100': skill('3', BUFF, '2', '2', 10)})
-        unit = units.build(game.tables, '10000010', units.pool(game.tables)['10000010'], set())
+        unit = units.build(game.tables, '10000010', units.pool(game.tables)['10000010'], set(), {})
         self.assertEqual((unit['n'], unit['cap'], unit['skills'][0]['lines'], unit['forms'][0]['stats']['hp']), ('Tester', 5, [['allies', 'MAG/SPR +40% for 3 turns']], [2100, 900]))
 
     def test_a_trust_reward_says_when_its_effects_come(self):
@@ -319,7 +319,7 @@ class Pool(unittest.TestCase):
 
     def test_effect_types_nobody_knows_are_told(self):
         game, unread = Game({'100': skill('99999', '1,2')}), set()
-        units.build(game.tables, '10000010', units.pool(game.tables)['10000010'], unread)
+        units.build(game.tables, '10000010', units.pool(game.tables)['10000010'], unread, {})
         self.assertEqual(unread, {(False, '99999')})
 
     def test_each_line_names_its_own_target(self):
@@ -336,11 +336,10 @@ class Pool(unittest.TestCase):
 
 
 class Ranks(unittest.TestCase):
-    def test_ties_share_a_place_and_its_points(self):
+    def test_ties_share_a_place(self):
         entry = lambda s: {'physical': {'v': s, 'u': 1, 's': s, 'by': 'x', 'to': 'enemy'}}
         table = build.ranks({'a': entry(50), 'b': entry(90), 'c': entry(50), 'd': entry(10)})
         self.assertEqual([(e['id'], e['r'], e.get('tie')) for e in table['physical']], [('b', 1, None), ('a', 2, 2), ('c', 2, 2), ('d', 4, None)])
-        self.assertEqual(build.points(table), {'b': 10, 'a': 7, 'c': 7, 'd': 4})
         self.assertEqual(build.would(entry(60), table)['physical']['r'], 2)
         self.assertEqual(build.places({'a': 5, 'b': 9, 'c': 5}), {'a': 2, 'b': 1, 'c': 2})
 

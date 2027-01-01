@@ -1,4 +1,4 @@
-"""Build docs/data/units/<id>.json, one file for each unit of the game's files, from the plain master tables.
+"""Build docs/data/units/<id>.json, one file for each unit of the game's files, and data/kits.json from the plain master tables.
 
 usage: python3 tools/units.py <folder with mst_decoded/ and text_decoded/> [date of the tables, YYYY-MM-DD]
 
@@ -13,6 +13,7 @@ from pathlib import Path
 
 import effects as fx
 import tables as t
+import team
 from kit import Kit
 from score import Score
 
@@ -86,7 +87,8 @@ def magic(unit):
     return {fx.SCHOOLS[str(i + 1)].split()[0]: int(x) for i, x in enumerate(unit[t.AFFINITY].split(',')) if int(x or 0)}
 
 
-def build(tables, base, forms, unread):
+def build(tables, base, forms, unread, kits):
+    """The file of a unit. What the forms with numbers that will stay can do goes into `kits`, for team.py."""
     series = list(dict.fromkeys(u[t.SERIES] for u in forms.values()))
     top = cap(forms)
     last = forms[max(forms)]
@@ -115,6 +117,8 @@ def build(tables, base, forms, unread):
             'states': {n: v for n, v in zip(fx.STATES, score.resist['states']) if v},
             'burst': kit.burst_skill, 'dims': dims,
             **({'late': True} if score.late() else {})})
+        if not score.late():
+            kits.setdefault(base, {})[str(stars)] = team.kit(score, tables) | ({'healer': 1} if 'healer' in out['roles'] else {})
     out['skills'] = sorted(skills.values(), key=lambda s: (s['stars'], s['level']))
     return out
 
@@ -137,8 +141,8 @@ def main(folder, when=None):
         raise SystemExit(f'not a date: {when}')
     when = when or date.today().isoformat()
     tables, out = t.Tables(folder), ROOT / 'docs/data/units'
-    unread = set()  # effect types that effects.py does not know
-    units = {base: build(tables, base, forms, unread) for base, forms in pool(tables).items()}
+    unread, kits = set(), {}  # effect types that effects.py does not know
+    units = {base: build(tables, base, forms, unread, kits) for base, forms in pool(tables).items()}
     before = {p.stem: json.loads(p.read_text(encoding='utf8')) for p in out.glob('*.json')}
     known, history = ROOT / 'data/tables.json', ROOT / 'data/history.json'
     if before and known.exists() and json.loads(known.read_text(encoding='utf8'))['tables'] < when:  # else only the wording of this program changed
@@ -149,6 +153,7 @@ def main(folder, when=None):
     for i, u in units.items():
         dump(u, out / f'{i}.json')
     dump({'tables': when, 'units': len(units)}, known)
+    (ROOT / 'data/kits.json').write_text('{\n' + ',\n'.join(f'{json.dumps(i)}:{json.dumps(k, ensure_ascii=False, separators=(",", ":"))}' for i, k in kits.items()) + '\n}\n', encoding='utf8')  # a line for each unit
     kinds = sorted('passive ' * passive + kind for passive, kind in unread)
     print(f"{len(units)} units, effect types not read: {', '.join(kinds) or 'none'}")
 

@@ -178,12 +178,12 @@ class Site(unittest.TestCase):
         self.units, self.status, _, self.tables = frozen.load()
 
     def test_a_unit_that_comes_out_gets_ranked_at_once(self):
-        before = build.site(self.units, self.status, [], self.tables)['index.json']
+        before = build.site(self.units, self.status, [], self.tables, frozen.WORTH)['index.json']
         planned = next(u for u in before['units'] if u['st'] == 'soon' and not u.get('late'))
         status = copy.deepcopy(self.status)
         status['patches'].insert(0, {'version': '9.9', 'date': '2099-01-01', 'units': [{'id': planned['id'], 'n': planned['n'], 'new': True, 'text': 'New unit.'}]})
         status['units'][planned['id']] = {'n': planned['n'], 'min': planned['min'], 'max': planned['max'], 'since': '2099-01-01'}
-        files = build.site(self.units, status, [], self.tables)
+        files = build.site(self.units, status, [], self.tables, frozen.WORTH)
         row = next(u for u in files['index.json']['units'] if u['id'] == planned['id'])
         self.assertEqual((row['st'], files['index.json']['now']), ('now', before['now'] + 1))
         self.assertEqual((row.get('early'), row.get('stale')), (True, None), 'it came out after the tables were read, but no update changed it')
@@ -194,7 +194,7 @@ class Site(unittest.TestCase):
     def test_a_unit_with_numbers_that_will_not_stay_is_not_ranked_when_it_comes_out(self):
         some = next(iter(self.status['units']))
         units = {**self.units, some: {**self.units[some], 'forms': [{**f, 'late': True} for f in self.units[some]['forms']]}}
-        files = build.site(units, self.status, [], self.tables)
+        files = build.site(units, self.status, [], self.tables, frozen.WORTH)
         row = next(u for u in files['index.json']['units'] if u['id'] == some)
         self.assertEqual((row['st'], row.get('place'), row.get('top')), ('now', None, None))
         self.assertFalse(any(e['id'] == some for rows in files['ranks.json']['dims'].values() for e in rows))
@@ -206,11 +206,11 @@ class Site(unittest.TestCase):
             for name in (n for item in patch['items'] for n in item.get('names', ()) if patch['date'] in out):
                 unit = self.units[find(name)]
                 status['units'].setdefault(unit['id'], {'n': unit['n'], 'min': unit['min'], 'max': (stars or {}).get(name, unit['cap']), 'since': patch['date']})
-        files = build.site(self.units, status, [], self.tables)
+        files = build.site(self.units, status, [], self.tables, frozen.WORTH)
         rows = {u['n']: u for u in files['index.json']['units']}
         ranked = {n for n, u in rows.items() if u['st'] == 'soon' and 'placeAll' in u}
         ids = {e['id'] for table in files['ranks-all.json']['dims'].values() for e in table}
-        self.assertEqual(ranked, {n for n, u in rows.items() if u['id'] in ids and u['st'] != 'now'}, 'places, points and tables tell the same')
+        self.assertEqual(ranked, {n for n, u in rows.items() if u['id'] in ids and u['st'] != 'now'}, 'places and tables tell the same')
         self.assertTrue(all(('top' in u) == (n in ranked) for n, u in rows.items() if u['st'] == 'soon'))
         self.next = files['new.json']['next'][0]['date']
         told = {u['id'] for p in files['new.json']['next'] for u in p['units']}
@@ -256,17 +256,43 @@ class Site(unittest.TestCase):
             light = self.planned('2028-02-11', before, {'Warrior of Light': stars})[0]['Warrior of Light']
             self.assertEqual((light['st'], light['max'], self.breaks[light['id']]), ('now', stars, value))
 
+    def test_the_worth_is_calculated_again_when_something_changed(self):
+        light, before = '20100010', [p['date'] for p in self.status['schedule'] if p['date'] < '2028-02-12']
+        for stars in (5, 6):
+            status = copy.deepcopy(self.status) | {'day': '2028-02-12'}
+            status['units'][light] = {'n': 'Warrior of Light', 'min': 5, 'max': stars, 'since': before[0]}
+            told = {light: {'v': .5, 'parts': [.5, 0, 0, 0, 0], 'does': []}}
+            with mock.patch('team.worth', return_value=told) as worth, contextlib.redirect_stdout(io.StringIO()):
+                kept = build.worths(self.units, status)
+            self.assertEqual(kept['units'], told)
+            self.assertEqual(worth.call_args.args[0][light], build.read(ROOT / 'data/kits.json')[light][str(stars)])
+            with mock.patch('build.read', side_effect=lambda path, *more, read=build.read: kept if path == build.WORTH else read(path, *more)), mock.patch('team.worth') as worth:
+                self.assertEqual(build.worths(self.units, status), kept)
+            worth.assert_not_called()
+
+    def test_units_with_the_same_percent_share_the_place(self):
+        one, two = [u['id'] for u in build.site(self.units, self.status, [], self.tables, frozen.WORTH)['index.json']['units'] if 'place' in u][:2]
+        worth = {**frozen.WORTH, one: {**frozen.WORTH[one], 'v': 2.0001}, two: {**frozen.WORTH[two], 'v': 2}}
+        rows = {u['id']: u for u in build.site(self.units, self.status, [], self.tables, worth)['index.json']['units']}
+        self.assertEqual([(rows[i]['place'], rows[i]['tie']) for i in (one, two)], [(1, 2), (1, 2)])
+
+    def test_a_unit_that_brings_nothing_has_parts_too(self):
+        some = next(iter(self.status['units']))
+        worth = {**frozen.WORTH, some: {'v': 0, 'parts': [.1, 0, -.1, 0, 0], 'does': []}}
+        row = next(u for u in build.site(self.units, self.status, [], self.tables, worth)['index.json']['units'] if u['id'] == some)
+        self.assertEqual((row['worth'], row['parts']), (0, [10, 0, -10, 0, 0]))
+
     def test_a_unit_with_fewer_stars_than_the_files_know_has_no_numbers(self):
         status = copy.deepcopy(self.status)
         some = next(i for i, s in status['units'].items() if s['max'] == 5)
         status['units'][some]['max'] = 4
-        row = next(u for u in build.site(self.units, status, [], self.tables)['index.json']['units'] if u['id'] == some)
+        row = next(u for u in build.site(self.units, status, [], self.tables, frozen.WORTH)['index.json']['units'] if u['id'] == some)
         self.assertTrue(row['nodata'])
 
     def test_a_patch_that_is_long_over_is_not_next(self):
         status = copy.deepcopy(self.status) | {'day': '2027-03-01'}
         status['schedule'] = web.planning(PLANNING.replace('2027-01-16', '2027-03-13'))
-        site = lambda: build.site(self.units, status, [], self.tables)
+        site = lambda: build.site(self.units, status, [], self.tables, frozen.WORTH)
         self.assertEqual([p['date'] for p in site()['new.json']['next']], ['2027-03-13', '2029-01'])
         status['schedule'][1]['items'] = [{'kind': 'banner', 'text': 'Vaan', 'names': ['Vaan']}]
         self.assertEqual(site()['new.json']['next'][0]['date'], '2027-03-13', 'a banner of units that are out is also next')
@@ -275,13 +301,13 @@ class Site(unittest.TestCase):
 
     def test_a_unit_with_a_date_for_its_awakening_only_is_planned(self):
         status = copy.deepcopy(self.status) | {'schedule': web.planning(PLANNING.replace('Miyuki', 'Maxwell'))}
-        row = next(u for u in build.site(self.units, status, [], self.tables)['index.json']['units'] if u['n'] == 'Maxwell')
+        row = next(u for u in build.site(self.units, status, [], self.tables, frozen.WORTH)['index.json']['units'] if u['n'] == 'Maxwell')
         self.assertEqual((row['st'], row['date'], row['next']), ('soon', '2029-01', [[6, '2029-01']]))
 
     def test_a_unit_without_data_is_shown_without_ranks(self):
         status = copy.deepcopy(self.status)
         status['units']['99999999'] = {'n': 'Nobody Knows', 'min': 5, 'max': 5, 'since': '2099-01-01'}
-        files = build.site(self.units, status, [], self.tables)
+        files = build.site(self.units, status, [], self.tables, frozen.WORTH)
         update.check(files)
         self.assertTrue(next(u for u in files['index.json']['units'] if u['id'] == '99999999')['nodata'])
         self.assertFalse(any(e['id'] == '99999999' for rows in files['ranks.json']['dims'].values() for e in rows))
@@ -290,11 +316,14 @@ class Site(unittest.TestCase):
         status = copy.deepcopy(self.status)
         some = next(iter(status['units']))
         status['patches'].insert(0, {'version': '9.9', 'date': '2099-01-01', 'units': [{'id': some, 'n': 'x', 'new': False, 'text': 'stronger'}]})
-        rows = build.site(self.units, status, [], self.tables)['index.json']['units']
+        rows = build.site(self.units, status, [], self.tables, frozen.WORTH)['index.json']['units']
         self.assertTrue(next(r for r in rows if r['id'] == some)['stale'])
 
     def test_what_is_published_belongs_together(self):
-        for name, value in build.site(*build.load()).items():
+        found = build.load()
+        with mock.patch('team.worth', side_effect=AssertionError('data/worth.json is old: run python3 tools/build.py')):
+            worth = build.worths(*found[:2])['units']
+        for name, value in build.site(*found, worth).items():
             self.assertEqual(json.loads((ROOT / 'docs/data' / name).read_text(encoding='utf8')), json.loads(json.dumps(value)), f'{name}: run python3 tools/build.py')
 
 

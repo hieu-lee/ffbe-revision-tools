@@ -112,12 +112,14 @@ def main(folder=None):
     status, events = merge(old, web.collection(whole['collection']), web.planning(whole['planning']), web.patches(whole['patches']), grades,
                            today, {i: u['n'] for i, u in units.items()})
     history = sorted(events + history, key=lambda e: e['d'], reverse=True)[:1000]
-    files = build.site(units, status, history, tables)  # everything is made before anything is written
+    worth = build.worths(units, status)
+    files = build.site(units, status, history, tables, worth['units'])  # everything is made before anything is written
     check(files)
     (ROOT / 'data').mkdir(exist_ok=True)
     text = lambda x: json.dumps(x, ensure_ascii=False, indent=1) + '\n'
     (ROOT / 'data/status.json').write_text(text(status), encoding='utf8')
     (ROOT / 'data/history.json').write_text(text(history), encoding='utf8')
+    build.dump(worth, build.WORTH)
     for name, value in files.items():
         build.dump(value, ROOT / 'docs/data' / name)
     # Tells visitors that the job runs. It is published but not committed, as it changes every time.

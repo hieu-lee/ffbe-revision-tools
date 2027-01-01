@@ -1,5 +1,6 @@
 // The front page: what is new, what comes next, and who leads.
-import { card, day, h, icon, library, medal, unitLink } from '../ui.js';
+import { ROLES, signed } from '../lib.js';
+import { card, day, h, icon, library, medal, sentence, unitLink } from '../ui.js';
 
 const WHAT = { new: 'New', stars: 'Awakening', change: 'Changed', plan: 'Schedule', away: 'Gone', back: 'Back', data: 'Data' };
 export const feed = (events, named = true) => h('ul', { class: 'feed' }, events.map(e => h('li', null, h('time', { datetime: e.d }, day(e.d)), h('span', { class: `kind ${e.t}` }, WHAT[e.t]),
@@ -17,8 +18,10 @@ export default async function () {
       h('p', { class: 'quiet' }, 'Ranks show the place each unit would take today.', next.other.length > 0 && ` Also in this patch: ${next.other.join('; ')}.`),
       h('div', { class: 'cards' }, full(next.units).map(u => card(u, dims))), awakenings(next)),
     later.length > 0 && h('section', null, h('h2', null, 'After that'), h('ol', { class: 'patches' }, later.map(p => patch(p))), h('p', null, h('a', { href: '#/schedule' }, 'The whole schedule'))),
-    h('section', null, h('h2', null, 'Strongest across all dimensions'), h('p', { class: 'quiet' }, 'Points for each top ten place in the main dimensions.'),
-      h('ol', { class: 'line-up' }, leaders.map(u => h('li', null, h('a', { href: unitLink(u) }, medal(u.place, u.tie), h('img', { class: 'sprite', src: `img/unit/${u.img}.webp`, alt: '' }), h('span', null, u.n), h('small', null, `${u.pts} points`))))),
+    h('section', null, h('h2', null, 'Strongest units'), h('p', { class: 'quiet' }, 'How much stronger a team gets with the unit. ', h('a', { href: '#/about' }, 'How this is found'), '.'),
+      h('ol', { class: 'line-up' }, leaders.map(u => h('li', null, h('a', { href: unitLink(u) }, medal(u.place, u.tie), h('img', { class: 'sprite', src: `img/unit/${u.img}.webp`, alt: '' }), h('span', null, u.n), h('small', null, signed(u.worth)))))),
+      h('div', { class: 'groups' }, ROLES.map(role => [role, units.filter(u => u.place && u.roles.includes(role)).slice(0, 5)]).filter(([, best]) => best.length).map(([role, best]) => h('div', { class: 'group role' }, h('h3', null, h('a', { href: `#/units?role=${encodeURIComponent(role)}` }, sentence(role))),
+        h('ol', null, best.map(u => h('li', null, medal(u.place, u.tie), h('a', { href: unitLink(u) }, u.n), h('span', null, signed(u.worth)))))))),
       h('p', null, h('a', { href: '#/units' }, 'All units with their ranks'))),
     h('section', null, h('h2', null, 'Recent changes'), feed(news.history.slice(0, 12)), news.history.length > 12 && h('details', null, h('summary', null, 'Older changes'), feed(news.history.slice(12)))));
 }

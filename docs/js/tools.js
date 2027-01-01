@@ -1,5 +1,5 @@
 // Tools for language models that visit the page (WebMCP). Answers are short: names, numbers and ids, no prose.
-import { ELEMENTS, STATUS, TARGETS, amount, best, highest, plural, uptime } from './lib.js';
+import { ELEMENTS, PARTS, STATUS, TARGETS, amount, best, highest, plural, signed, uptime } from './lib.js';
 
 const text = (description, more = {}) => ({ type: 'string', description, ...more });
 const count = (description, standard, maximum = 50) => ({ type: 'integer', minimum: 1, maximum, default: standard, description });
@@ -25,8 +25,10 @@ export function tools(library, open = () => {}) {
     return Object.assign(keys, { all: sets.length > 1 ? sets.map(s => s[0]) : keys.slice(0, full ? undefined : 1), guess: full ? {} : { note: `no dimension has all the words of "${wanted}"; these come closest` } });
   };
   const head = u => ({ id: u.id, name: u.n, stars: u.min === u.max ? `${u.max}` : `${u.min}-${u.max}`, status: STATUS[u.st], ...(u.date && { date: u.date }),
-    ...(u.next && { awakens: u.next.map(([s, d]) => `${s}★ ${d}`) }), roles: u.roles, ...(u.place && { overall: u.place }),
+    ...(u.next && { awakens: u.next.map(([s, d]) => `${s}★ ${d}`) }), roles: u.roles, ...(u.place && { overall: u.place }), ...(u.placeAll && !u.place && { overall_with_planned: u.placeAll }),
+    ...(u.placeAll && { team_gets_stronger_by: signed(u.worth) }),
     ...(u.away && { gone_since: u.away }),
+    ...(u.st !== 'now' && { warning: 'not released yet; the numbers are from the game files and may change' }),
     ...(u.early && { warning: 'the numbers were read from the game before its release and may have changed' }),
     ...(u.stale && { warning: 'an update changed this unit after these numbers were read' }),
     ...(u.nodata && { warning: 'out, but its skills are not known here yet' }),
@@ -58,7 +60,7 @@ export function tools(library, open = () => {}) {
     },
   }, {
     name: 'get_unit', title: 'Get a unit',
-    description: 'One unit. short: highlights and its best ranks. full: also stats, equipment, every skill with numbers, and its rank in every dimension (long).',
+    description: 'One unit. short: how much stronger a team gets with it and by what (damage, support, defence, healing, control), highlights and its best ranks. full: also stats, equipment, every skill with numbers, and its rank in every dimension (long).',
     input: { unit: text('Name or id'), detail: text('How much to return', { enum: ['short', 'full'], default: 'short' }), stars: { type: 'integer', minimum: 1, maximum: 7, description: 'Another form, e.g. 6 for one that comes later' } },
     needs: ['unit'], output: { name: { type: 'string' }, highlights: list({ type: 'string' }), ranks: { type: 'object' } },
     async run({ unit, detail = 'short', stars: wanted = 0 }) {
@@ -69,8 +71,8 @@ export function tools(library, open = () => {}) {
       const { dims: all } = library.index, own = form.s !== u.max;
       const keys = detail === 'full' ? Object.keys(dims).sort((a, b) => dims[a].r - dims[b].r || all[b].main - all[a].main) : !why ? best(dims, all) : own || !u.hl ? Object.keys(dims).filter(k => all[k].main) : []; // else the highlights tell them
       const brief = k => `${!why ? `#${dims[k].r}${dims[k].tie > 1 ? ` (${dims[k].tie} share it)` : ''}: ` : ''}${amount(all[k], dims[k].v)}, ${uptime(dims[k])}, ${dims[k].by}`;
-      const out = { ...head({ ...u, late: form.late }), ...(stars && { form: `${form.s}★` }), ...(stars && form.s !== stars && { note: `no numbers of a ${stars}★ form, only ${file.forms.map(f => `${f.s}★`).join(', ')}` }), ...(why ? { not_ranked: why } : { ranked_among: `${library.index.now} units that are out${u.st === 'now' ? '' : ', as if it were out today'}` }),
-        highlights: own ? [] : u.hl ?? [], ranks: Object.fromEntries(keys.map(k => [k, brief(k)])) };
+      const out = { ...head({ ...u, late: form.late, ...(own && { place: 0, placeAll: 0 }) }), ...(stars && { form: `${form.s}★` }), ...(stars && form.s !== stars && { note: `no numbers of a ${stars}★ form, only ${file.forms.map(f => `${f.s}★`).join(', ')}` }), ...(why ? { not_ranked: why } : { ranked_among: `${library.index.now} units that are out${u.st === 'now' ? '' : ', as if it were out today'}` }),
+        ...(u.placeAll && !own && { worth: Object.fromEntries(PARTS.map((p, i) => [p, signed(u.parts[i])])), in_ten_turns: u.does.map(([n, x]) => `${n} ${x}x`), ...(u.note && { about_its_place: u.note }) }), highlights: own ? [] : u.hl ?? [], ranks: Object.fromEntries(keys.map(k => [k, brief(k)])) };
       if (detail !== 'full') return out;
       const say = s => `${s.n}${s.level ? ` (${s.stars ? `${s.stars}★ ` : ''}level ${s.level})` : ''}${s.mp ? ` ${s.mp} MP` : ''}${s.needs ? ` (needs ${s.needs})` : ''}: ${words(s)}`;
       const words = s => [...s.lines.map(([to, x]) => (to && to !== 'self' ? `${TARGETS[to]}: ${x}` : x)), ...(s.sub ?? []).map(x => `[${[x.how, x.needs && `needs ${x.needs}`, x.n].filter(Boolean).join(': ')}: ${words(x)}]`)].join('; ');
@@ -101,7 +103,7 @@ export function tools(library, open = () => {}) {
     },
   }, {
     name: 'compare_units', title: 'Compare units',
-    description: 'Two to six units side by side: rank, value and uptime in the dimensions that at least one of them has.',
+    description: 'Two to six units side by side: how much stronger a team gets with each, and rank, value and uptime in the dimensions that at least one of them has.',
     input: { units: { ...list({ type: 'string' }, 'Names or ids'), minItems: 2, maxItems: 6 }, dimensions: list({ type: 'string' }, 'Only these dimensions; without it the main ones') },
     needs: ['units'], output: { units: list({ type: 'object' }), dimensions: { type: 'object' } },
     async run({ units, dimensions }) {
