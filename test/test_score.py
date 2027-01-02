@@ -4,13 +4,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent / 'tools'))
 import build  # noqa: E402
 import tables as t  # noqa: E402
 import units  # noqa: E402
+from builds import Shelf  # noqa: E402
 from kit import Kit  # noqa: E402
-from score import Score  # noqa: E402
+from score import PLAIN, Score, Weapon  # noqa: E402
 
 UNIT = {t.UNIT: '100000105', t.SERIES: '100000103', t.RARITY: '5', t.VISION: '0', t.SHIFTED: '0', t.MAX_LEVEL: '80', t.SEX: '1', t.ROLES: '1', t.EQUIP: '1,2,40', t.TAGS: '',
         t.SLOTS: '4', t.AFFINITY: '0,4,0,0', t.TRUST: '', t.BURST: '900', 'em5hx4FX': '1,2100,900,0', 'L0MX7edB': '1,100,0,0', 'o7Ynu1XP': '1,100,0,0', '6tyb58Kc': '1,100,0,0',
@@ -95,7 +97,43 @@ class Uptime(unittest.TestCase):
         self.assertEqual(dims['self_mag']['v'], 40)
 
 
+class Weapons(unittest.TestCase):
+    """What a weapon does to the same attack. Without its range it deals 1,332."""
+    hit = skill('1', '0,0,0,0,0,0,200,0', cls='1')
+
+    def damage(self, equip, abilities=None, kind='physical'):
+        return Game({'100': self.hit, **(abilities or {})}, {'300': skill('15', '0,0,0,0,0,200,0', cls='2', school='2')}, {t.EQUIP: equip}).dims()[kind]['v']
+
+    def test_a_weapon_for_both_hands_strikes_harder(self):
+        self.assertEqual([self.damage(x) for x in ('', '1', '7', '14')], [1332, 1532, 2131, 2065], 'bare hands, 115%, a bow with 160% and a gun with 155%')
+
+    def test_the_range_counts_for_the_atk_half_of_a_hybrid_attack(self):
+        hybrid = {'100': skill('40', '0,0,0,0,0,0,0,0,200,200', cls='3')}
+        self.assertEqual([self.damage(x, hybrid, 'hybrid') for x in ('', '7')], [1332, 1732], '160% of one half')
+
+    def test_two_weapons_need_a_hand_for_each(self):
+        dual = {'200': skill('14', 'none', passive=True)}
+        self.assertEqual([self.damage(x, dual) for x in ('1', '7', '14')], [3064, 2131, 3064], 'nobody holds two bows')
+
+    def test_doublehand_needs_a_weapon_that_leaves_a_hand_free(self):
+        for one_hand, any_weapon in ((('13', '50,0,0'), ('13', '50,0,2')), (('10003', '0,0,50,0,0,0'), ('10003', '0,0,50,0,0,0,1'))):
+            self.assertEqual([self.damage(x, {'200': skill(*one_hand, passive=True)}) for x in ('1', '7')], [2393, 2131])
+            self.assertEqual([self.damage(x, {'200': skill(*any_weapon, passive=True)}) for x in ('1', '7')], [2393, 3330], 'the better trait also counts with a bow')
+
+    def test_magic_takes_the_mag_of_two_weapons_but_strikes_once(self):
+        game = Game({'200': skill('14', 'none', passive=True)}, {'300': skill('15', '0,0,0,0,0,200,0', cls='2', school='2')}, {t.EQUIP: '6'})
+        rod = Weapon('Rod', '6', mag=20)
+        found = {held[0]: stats[4] for held, stats in Score(Kit(game.tables, game.tables.units['100000105']), (rod,)).sets}
+        self.assertEqual(found, {'single': 220, 'dual': 240})
+        self.assertEqual(self.damage('6', {'200': skill('14', 'none', passive=True)}, 'magic'), 1332)
+
+
 class Damage(unittest.TestCase):
+    def setUp(self):
+        plain = mock.patch('score.PLAIN', tuple(w._replace(range=1) for w in PLAIN))  # without the range of the weapon
+        plain.start()
+        self.addCleanup(plain.stop)
+
     def test_the_formula(self):
         # (100 ATK + 100 equipment)² / 100 DEF x 200% x 1.8 for level 80 x 0.925
         self.assertEqual(Game({'100': skill('1', '0,0,0,0,0,0,200,0', cls='1')}).dims()['physical']['v'], 1332)
@@ -305,8 +343,21 @@ class Pool(unittest.TestCase):
 
     def test_a_unit_file_is_complete(self):
         game = Game({'100': skill('3', BUFF, '2', '2', 10)})
-        unit = units.build(game.tables, '10000010', units.pool(game.tables)['10000010'], set(), {})
+        unit = units.build(game.tables, '10000010', units.pool(game.tables)['10000010'], set(), {}, Shelf())
         self.assertEqual((unit['n'], unit['cap'], unit['skills'][0]['lines'], unit['forms'][0]['stats']['hp']), ('Tester', 5, [['allies', 'MAG/SPR +40% for 3 turns']], [2100, 900]))
+
+    def test_a_build_has_the_reward_of_the_unit_and_of_those_that_are_out(self):
+        game = Game({'100': skill('1', '0,0,0,0,0,0,200,0', cls='1')})
+        tables, rewards = game.tables, {'100000105': '1', '100000205': '2', '100000305': '3'}  # of the unit, of one that is out, of one that is not
+        for unit, key in rewards.items():
+            tables.units[unit] = {**UNIT, t.UNIT: unit, t.TRUST: f'22:{key}:1'}
+            tables.names[unit] = unit
+            tables.abilities[f'50{key}'] = skill('1', '20,0,0,0,0,0', passive=True)
+            tables.materia[key], tables.materia_names[key] = {'t42Xb3jV': f'50{key}', 'GiBvPK84': ''}, f'Materia {key}'
+        kits = {}
+        with mock.patch.object(tables, 'sold', return_value=()):
+            units.every(tables, ['10000020'], set(), kits)
+        self.assertEqual({i: sorted(k['5'][0]['materia']) for i, k in kits.items()}, {'10000010': ['Materia 1', 'Materia 2'], '10000020': ['Materia 2'], '10000030': ['Materia 2', 'Materia 3']})
 
     def test_a_trust_reward_says_when_its_effects_come(self):
         hit = skill('1', '0,0,0,0,0,0,200,0', cls='1')
@@ -319,7 +370,7 @@ class Pool(unittest.TestCase):
 
     def test_effect_types_nobody_knows_are_told(self):
         game, unread = Game({'100': skill('99999', '1,2')}), set()
-        units.build(game.tables, '10000010', units.pool(game.tables)['10000010'], unread, {})
+        units.build(game.tables, '10000010', units.pool(game.tables)['10000010'], unread, {}, Shelf())
         self.assertEqual(unread, {(False, '99999')})
 
     def test_each_line_names_its_own_target(self):

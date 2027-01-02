@@ -261,7 +261,7 @@ class Site(unittest.TestCase):
         for stars in (5, 6):
             status = copy.deepcopy(self.status) | {'day': '2028-02-12'}
             status['units'][light] = {'n': 'Warrior of Light', 'min': 5, 'max': stars, 'since': before[0]}
-            told = {light: {'v': .5, 'parts': [.5, 0, 0, 0, 0], 'does': []}}
+            told = {light: {'v': .5, 'parts': [.5, 0, 0, 0, 0], 'does': [], 'build': ['one weapon'], 'others': []}}
             with mock.patch('team.worth', return_value=told) as worth, contextlib.redirect_stdout(io.StringIO()):
                 kept = build.worths(self.units, status)
             self.assertEqual(kept['units'], told)
@@ -278,9 +278,10 @@ class Site(unittest.TestCase):
 
     def test_a_unit_that_brings_nothing_has_parts_too(self):
         some = next(iter(self.status['units']))
-        worth = {**frozen.WORTH, some: {'v': 0, 'parts': [.1, 0, -.1, 0, 0], 'does': []}}
+        worth = {**frozen.WORTH, some: {'v': 0, 'parts': [.1, 0, -.1, 0, 0], 'does': [], 'build': ['one weapon'], 'others': [[3, 'two weapons', 'Dual Wield'], [0, 'one weapon', 'Doublehand']]}}
         row = next(u for u in build.site(self.units, self.status, [], self.tables, worth)['index.json']['units'] if u['id'] == some)
         self.assertEqual((row['worth'], row['parts']), (0, [10, 0, -10, 0, 0]))
+        self.assertEqual((row['build'], row['others']), (['one weapon'], ['two weapons, Dual Wield: about 3% less', 'one weapon, Doublehand: about the same']))
 
     def test_a_unit_with_fewer_stars_than_the_files_know_has_no_numbers(self):
         status = copy.deepcopy(self.status)

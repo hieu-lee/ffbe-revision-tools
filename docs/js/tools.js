@@ -60,7 +60,7 @@ export function tools(library, open = () => {}) {
     },
   }, {
     name: 'get_unit', title: 'Get a unit',
-    description: 'One unit. short: how much stronger a team gets with it and by what (damage, support, defence, healing, control), highlights and its best ranks. full: also stats, equipment, every skill with numbers, and its rank in every dimension (long).',
+    description: 'One unit. short: how much stronger a team gets with it and by what (damage, support, defence, healing, control), the build that does it, highlights and its best ranks. full: also stats, equipment, every skill with numbers, and its rank in every dimension (long).',
     input: { unit: text('Name or id'), detail: text('How much to return', { enum: ['short', 'full'], default: 'short' }), stars: { type: 'integer', minimum: 1, maximum: 7, description: 'Another form, e.g. 6 for one that comes later' } },
     needs: ['unit'], output: { name: { type: 'string' }, highlights: list({ type: 'string' }), ranks: { type: 'object' } },
     async run({ unit, detail = 'short', stars: wanted = 0 }) {
@@ -72,7 +72,7 @@ export function tools(library, open = () => {}) {
       const keys = detail === 'full' ? Object.keys(dims).sort((a, b) => dims[a].r - dims[b].r || all[b].main - all[a].main) : !why ? best(dims, all) : own || !u.hl ? Object.keys(dims).filter(k => all[k].main) : []; // else the highlights tell them
       const brief = k => `${!why ? `#${dims[k].r}${dims[k].tie > 1 ? ` (${dims[k].tie} share it)` : ''}: ` : ''}${amount(all[k], dims[k].v)}, ${uptime(dims[k])}, ${dims[k].by}`;
       const out = { ...head({ ...u, late: form.late, ...(own && { place: 0, placeAll: 0 }) }), ...(stars && { form: `${form.s}★` }), ...(stars && form.s !== stars && { note: `no numbers of a ${stars}★ form, only ${file.forms.map(f => `${f.s}★`).join(', ')}` }), ...(why ? { not_ranked: why } : { ranked_among: `${library.index.now} units that are out${u.st === 'now' ? '' : ', as if it were out today'}` }),
-        ...(u.placeAll && !own && { worth: Object.fromEntries(PARTS.map((p, i) => [p, signed(u.parts[i])])), in_ten_turns: u.does.map(([n, x]) => `${n} ${x}x`), ...(u.note && { about_its_place: u.note }) }), highlights: own ? [] : u.hl ?? [], ranks: Object.fromEntries(keys.map(k => [k, brief(k)])) };
+        ...(u.placeAll && !own && { worth: Object.fromEntries(PARTS.map((p, i) => [p, signed(u.parts[i])])), build: u.build.join(', '), other_builds: u.others, in_ten_turns: u.does.map(([n, x]) => `${n} ${x}x`), ...(u.note && { about_its_place: u.note }) }), highlights: own ? [] : u.hl ?? [], ranks: Object.fromEntries(keys.map(k => [k, brief(k)])) };
       if (detail !== 'full') return out;
       const say = s => `${s.n}${s.level ? ` (${s.stars ? `${s.stars}★ ` : ''}level ${s.level})` : ''}${s.mp ? ` ${s.mp} MP` : ''}${s.needs ? ` (needs ${s.needs})` : ''}: ${words(s)}`;
       const words = s => [...s.lines.map(([to, x]) => (to && to !== 'self' ? `${TARGETS[to]}: ${x}` : x)), ...(s.sub ?? []).map(x => `[${[x.how, x.needs && `needs ${x.needs}`, x.n].filter(Boolean).join(': ')}: ${words(x)}]`)].join('; ');

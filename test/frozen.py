@@ -14,7 +14,7 @@ def load():
 
 
 # What team.py gave for the units of that day. Any other unit gets some worth too, so that the tests can let it come out.
-WORTH = {p.stem: {'v': .1, 'parts': [.1, 0, 0, 0, 0], 'does': [['Attack', 10]]} for p in (ROOT / 'docs/data/units').glob('*.json')} | build.read(ROOT / 'test/worth.json')['units']
+WORTH = {p.stem: {'v': .1, 'parts': [.1, 0, 0, 0, 0], 'does': [['Attack', 10]], 'build': ['two weapons', 'Dual Wield'], 'others': []} for p in (ROOT / 'docs/data/units').glob('*.json')} | build.read(ROOT / 'test/worth.json')['units']
 
 
 if __name__ == '__main__':

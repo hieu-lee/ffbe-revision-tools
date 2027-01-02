@@ -13,6 +13,8 @@ TYPES, PARAMS, SCOPE, COUNT, CLASS, PASSIVE = '2kq0BpnD', 'Ha9G5sCS', 'a4hXTIm0'
 MP, ELEMENTS, FRAMES, NEEDS = '8cY9hejo', 'Jn6BbR2P', 'a9DvZ70c', 't5Q4wZ7v'
 LEVEL, GAUGE, FROM_RARITY, NEW_ABILITIES, NEW_MAGIC = '7wV3QZ80', '7LIoPpG9', '2EusAP6T', '1Zsh27mS', 'i6kc1jN0'
 GEAR, MATERIA = 'J1YX9kmM', 'H5jBL0Vf'
+GEAR_STATS = ('fh31sk7B', 'PC97pWQj', '9NBV1XCS', 'Pn5w9dfh', '84FJM3PD', 'T8xMDAZ4')  # HP MP ATK DEF MAG SPR
+GEAR_KIND, BOTH_HANDS, RANGE = '8DZGF4Nn', 'fUnkv59o', 'u2I6pR9T'  # RANGE: the lowest and highest percent of physical damage
 
 
 class Tables:
@@ -33,6 +35,12 @@ class Tables:
         self.gear_names, self.materia_names = self.texts('ITEM_EQUIP_NAME'), self.texts('MATERIA_NAME')
         self.item_names, self.esper_names = self.texts('ITEM_NAME'), self.texts('BEAST_NAME')
         self.family_names, self.tag_names = self.texts('CHAIN_FAMILY_NAME'), self.texts('UNIT_SUB_CATEGORY_NAME')
+
+    def sold(self, season='1'):
+        """Ids of the equipment in the shops of the towns of a season of the story."""
+        towns = {i for i, r in self.table('TOWN', 'Gh92V3Tx').items() if r['9Pb24aSy'] == season}
+        shops = {i for i, r in self.table('TOWN_STORE', 'Z20mNDvL').items() if r['Gh92V3Tx'] in towns}
+        return {r['6uIYE15X'] for r in self.rows('STORE_ITEM') if r['Z20mNDvL'] in shops and r['YWF08vZS'] == '21'}
 
     def rows(self, name):
         with open(self.folder / f'mst_decoded/F_{name}_MST.ndjson', encoding='utf8') as f:

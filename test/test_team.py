@@ -4,6 +4,7 @@ import sys
 import unittest
 from math import exp, log
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -211,6 +212,10 @@ class Kits(unittest.TestCase):
         free = self.kit({'100': test_score.skill('49', '20,3,100101', passive=True), '100101': test_score.skill('24', '-40,0,0,0,3,1')})['free']
         self.assertEqual([x for x in free if x[0] == 'break_atk'], [['break_atk', 40, 'enemy', .488]], 'it stands for three turns, tried each turn')
 
+    def test_an_attack_has_the_damage_that_the_unit_page_tells(self):
+        game = test_score.Game({'100': test_score.skill('1', '0,0,0,0,0,0,200,0', cls='1')}, unit={test_score.t.BURST: '0'})
+        self.assertEqual(kit_of(game)['skills'][0]['hit']['d'], game.dims()['physical']['v'])
+
     def test_elements_share_an_attack(self):
         kit = self.kit({'100': test_score.skill('1', '0,0,0,0,0,0,200,0', cls='1', elements='1,0,0,0,0,1,0,0')})
         self.assertEqual(kit['skills'][0]['hit']['e'], {'fire': .5, 'earth': .5})
@@ -270,9 +275,9 @@ class Chains(unittest.TestCase):
     def test_a_chain_meets_the_resistances_and_the_race_too(self):
         fire = unit(skill(d=1000, e={'fire': 1}, f=[10, 20, 30]), free=[['slayer_beasts', 50, 'self', 1]])
         chained = lambda fire_, race: five(boss(elements={'fire': fire_}, race=race)).chained(fire, fire['skills'][0])
-        self.assertEqual(chained(100, 'humans'), 0)
-        self.assertAlmostEqual(chained(50, 'humans'), chained(0, 'humans') / 2)
-        self.assertAlmostEqual(chained(0, 'beasts'), chained(0, 'humans') * 1.5)
+        lifts = chained(100, 'humans')  # the others: also hits without damage make a chain
+        self.assertAlmostEqual(chained(50, 'humans') - lifts, (chained(0, 'humans') - lifts) / 2)
+        self.assertAlmostEqual(chained(0, 'beasts') - lifts, (chained(0, 'humans') - lifts) * 1.5)
 
     def test_hits_of_two_units_build_the_bonus(self):
         none = frozenset()
@@ -281,6 +286,12 @@ class Chains(unittest.TestCase):
         kunai = (42, 50, 58, 66, 74, 82)
         self.assertEqual(team.pair(kunai, kunai, 0, 1, 1)[2], 2.9)
         self.assertEqual(team.pair(kunai + tuple(range(90, 200, 8)), kunai + tuple(range(90, 200, 8)), 0, 1, 1)[2], 3, 'not more than 300%')
+
+    def test_hits_of_one_unit_keep_the_bonus_but_do_not_raise_it(self):
+        self.assertEqual([round(x, 9) for x in team.pair((10,), (10, 20, 30), 0, 0, 1)], [0, .4, .4])
+        self.assertEqual(team.pair((10,), (10, 40), 0, 0, 1)[1], .2, 'a gap of more than 20 frames ends the chain')
+        self.assertEqual(team.at_the_end((0, 3, 6)), 1)
+        self.assertEqual(team.at_the_end((0, 3, 6, 46, 49, 52)), .5, 'the second round of two weapons comes too late')
 
     def test_the_third_strikes_at_the_end_of_the_chain(self):
         kunai, one = ((42, 50, 58, 66, 74, 82), frozenset(), 1000), ((40,), frozenset(), 3000)
@@ -342,6 +353,7 @@ class Plans(unittest.TestCase):
 
     def test_the_parts_make_the_whole(self):
         units = {str(i): unit(skill(d=800 + 100 * i, f=[40 + i])) for i in range(6)} | {'b': unit(skill(['break_def', 40, 3, 'enemy'], ['break_atk', 40, 3, 'enemy'], d=500)), 'h': unit(skill(['heal', 900, 0, 'allies']), skill(d=300), healer=1)}
+        units = {i: [{**u, 'held': '', 'materia': []}] for i, u in units.items()}
         found = team.worth(units, [boss(), boss(race='demons')], teams=6)
         self.assertEqual(found, team.worth(units, [boss(), boss(race='demons')], teams=6), 'the same each time')
         for i, x in found.items():
@@ -351,21 +363,42 @@ class Plans(unittest.TestCase):
         self.assertTrue(found['b']['parts'][1] > .2 and found['b']['parts'][2] > .1, found['b'])
         self.assertEqual(team.percent(log(2.3)), 130)
 
+    def test_the_build_that_helps_most_is_taken(self):
+        build = lambda d, held: {**unit(skill(d=d, f=[40])), 'held': held, 'materia': [held]}
+        units = {str(i): [build(800 + 100 * i, 'plain')] for i in range(6)} | {'h': [unit(skill(['heal', 900, 0, 'allies']), healer=1, held='staff', materia=[])]}
+        units['5'] = [build(500, 'weak'), build(2500, 'strong'), build(2000, 'nearly')]
+        found = team.worth(units, [boss()], teams=6)
+        self.assertEqual((found['5']['build'], [x[1:] for x in found['5']['others']], found['0']['build'], found['0']['others']), (['strong', 'strong'], [['nearly', 'nearly'], ['weak', 'weak']], ['plain', 'plain'], []))
+        self.assertTrue(0 < found['5']['others'][0][0] < found['5']['others'][1][0] < 50)
+        self.assertEqual(found['5']['v'], team.worth(units | {'5': [build(2500, 'strong')]}, [boss()], teams=6)['5']['v'])
+
+    def test_a_build_that_is_dropped_early_is_compared_with_the_best_one_of_the_end(self):
+        rounds = [{0: 1, 1: .97, 2: .8}] * team.TRIALS[0] + [{0: 1, 1: 1.3}] * team.TRIALS[1]
+        with mock.patch('team.try_builds', side_effect=[{'a': x} for x in rounds]):
+            found = team.best_builds({'a': ['x', 'y', 'z'], 'b': ['x']}, [], {}, [], list(range(106)), map)
+        self.assertEqual((list(found['a']), found['b']), ([1, 2, 0], {0: 0}))
+        self.assertAlmostEqual(found['a'][2], .8 - .97)
+        self.assertAlmostEqual(found['a'][0], -(.3 * 12 - .03 * 6) / 18)
+
 
 class Real(unittest.TestCase):
     def setUp(self):
         self.kits, self.bosses = (json.loads((ROOT / f'data/{x}.json').read_text(encoding='utf8')) for x in ('kits', 'bosses'))
 
     def test_full_break_is_the_same_for_vaan_and_the_warrior_of_light(self):
-        vaan, light = (next(s for s in self.kits[i]['5']['skills'] if s['n'] == 'Full Break') for i in ('21200010', '20100010'))
+        vaan, light = (next(s for s in self.kits[i]['5'][0]['skills'] if s['n'] == 'Full Break') for i in ('21200010', '20100010'))
         self.assertEqual((vaan['fx'], vaan['mp']), ([[f'break_{s}', 30, 3, 'enemy'] for s in ('atk', 'def', 'mag', 'spr')], 14))
         self.assertEqual((light['fx'], light['mp']), (vaan['fx'], 14))
 
     def test_a_kit_has_the_numbers_of_the_unit_page(self):
-        luna, page = self.kits['30200120']['5'], json.loads((ROOT / 'docs/data/units/30200120.json').read_text(encoding='utf8'))
+        cloud, page = self.kits['20300080']['5'], json.loads((ROOT / 'docs/data/units/20300080.json').read_text(encoding='utf8'))
         form = next(f for f in page['forms'] if f['s'] == 5)
-        self.assertEqual((page['n'], form['level'], luna['hp']), ('Cupid Luna', 80, form['dims']['stat_hp']['v']))
-        self.assertEqual(max(s['hit']['d'] for s in luna['skills'] if 'hit' in s and s['uses'] > 2), form['dims']['physical']['v'])
+        self.assertEqual((page['n'], form['slots'], {*map(len, (b['materia'] for b in cloud))}, cloud[0]['hp']), ('Cloud of Darkness', 0, {0}, form['dims']['stat_hp']['v']))
+
+    def test_xiao_breaks_rocks_with_both_of_two_weapons(self):
+        one, two = ([(b, next(s['hit'] for s in b['skills'] if s['n'] == 'Rockbreaker')) for b in self.kits['10000400']['5'] if b['held'].startswith(x)][0] for x in ('one weapon', 'two weapons'))
+        self.assertEqual((len(one[1]['f']), len(two[1]['f'])), (3, 6))
+        self.assertIn('Kaiser Knuckles', two[0]['held'], 'her own reward')
 
     def test_the_bosses_are_whole(self):
         self.assertEqual(len(self.bosses), 53)

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import effects as fx
 import tables as t
-import team
+from builds import builds, shared
 from kit import Kit
 from score import Score
 
@@ -48,16 +48,16 @@ def reward(tables, text):
     key = rest.split(':')[0]
     if kind == '21' and key in tables.gear:
         r = tables.gear[key]
-        stats = dict(zip(STATS, (int(r[k]) for k in ('fh31sk7B', 'PC97pWQj', '9NBV1XCS', 'Pn5w9dfh', '84FJM3PD', 'T8xMDAZ4'))))
+        stats = dict(zip(STATS, (int(r[k]) for k in t.GEAR_STATS)))
         lines = [', '.join(f'{k.upper()} +{v}' for k, v in stats.items() if v)]
         element = [fx.ELEMENTS[i] for i, x in enumerate(r[t.ELEMENTS].split(',')) if x == '1']
         lines += [f"{'/'.join(element)} element"] if element else []
-        if r['fUnkv59o'] == '1':
+        if r[t.BOTH_HANDS] == '1':
             lines.append('two-handed')
         for field, names in ((t.RES_ELEMENT, fx.ELEMENTS), (t.RES_STATE, fx.STATES)):
             found = fx.grouped([int(x) for x in r[field].split(',')], names)
             lines += [f'resistance {found}'] if found else []
-        name, what = tables.gear_names.get(key), fx.EQUIPMENT.get(r['8DZGF4Nn'], 'equipment')
+        name, what = tables.gear_names.get(key), fx.EQUIPMENT.get(r[t.GEAR_KIND], 'equipment')
     elif kind == '22' and key in tables.materia:
         r, lines = tables.materia[key], []
         name, what = tables.materia_names.get(key), 'materia'
@@ -87,8 +87,8 @@ def magic(unit):
     return {fx.SCHOOLS[str(i + 1)].split()[0]: int(x) for i, x in enumerate(unit[t.AFFINITY].split(',')) if int(x or 0)}
 
 
-def build(tables, base, forms, unread, kits):
-    """The file of a unit. What the forms with numbers that will stay can do goes into `kits`, for team.py."""
+def build(tables, base, forms, unread, kits, shelf):
+    """The file of a unit. The builds of the forms with numbers that will stay go into `kits`, for team.py. shelf: the materia and weapons that every unit can have."""
     series = list(dict.fromkeys(u[t.SERIES] for u in forms.values()))
     top = cap(forms)
     last = forms[max(forms)]
@@ -118,9 +118,16 @@ def build(tables, base, forms, unread, kits):
             'burst': kit.burst_skill, 'dims': dims,
             **({'late': True} if score.late() else {})})
         if not score.late():
-            kits.setdefault(base, {})[str(stars)] = team.kit(score, tables) | ({'healer': 1} if 'healer' in out['roles'] else {})
+            kits.setdefault(base, {})[str(stars)] = [b | ({'healer': 1} if 'healer' in out['roles'] else {}) for b in builds(tables, u, series, shelf.also(tables, [forms[top][t.TRUST]]))]
     out['skills'] = sorted(skills.values(), key=lambda s: (s['stars'], s['level']))
     return out
+
+
+def every(tables, released, unread, kits):
+    """{id: the file of the unit}. released: ids of the units that are out, whose trust rewards all others can have."""
+    found = pool(tables)
+    shelf = shared(tables, [found[i][cap(found[i])][t.TRUST] for i in sorted(released) if i in found])
+    return {base: build(tables, base, forms, unread, kits, shelf) for base, forms in found.items()}
 
 
 def content(unit):
@@ -142,7 +149,8 @@ def main(folder, when=None):
     when = when or date.today().isoformat()
     tables, out = t.Tables(folder), ROOT / 'docs/data/units'
     unread, kits = set(), {}  # effect types that effects.py does not know
-    units = {base: build(tables, base, forms, unread, kits) for base, forms in pool(tables).items()}
+    released = json.loads((ROOT / 'data/status.json').read_text(encoding='utf8'))['units']
+    units = every(tables, released, unread, kits)
     before = {p.stem: json.loads(p.read_text(encoding='utf8')) for p in out.glob('*.json')}
     known, history = ROOT / 'data/tables.json', ROOT / 'data/history.json'
     if before and known.exists() and json.loads(known.read_text(encoding='utf8'))['tables'] < when:  # else only the wording of this program changed

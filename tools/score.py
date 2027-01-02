@@ -5,6 +5,7 @@ plain equipment as every other unit. The page "How it works" of the site describ
 from collections import Counter, defaultdict
 from dataclasses import replace
 from math import ceil
+from typing import NamedTuple
 
 import effects as fx
 import tables as t
@@ -14,6 +15,22 @@ TURNS = 20
 CRYSTALS = 3  # limit crystals a unit gets each turn: about 50 hits of the team, one crystal for three hits, shared by six
 GEAR = (0, 0, 100, 60, 100, 60)  # HP MP ATK DEF MAG SPR, the same for everybody
 DEFENCE = 100  # DEF and SPR of the target
+
+
+class Weapon(NamedTuple):
+    name: str
+    kind: str
+    atk: int = 0
+    mag: int = 0
+    spr: int = 0
+    range: float = 1.15  # the middle of what it makes of physical damage: 105 to 125% for a sword, and the same middle for all that leave a hand free
+    both: bool = False  # takes both hands
+    copies: int = 2
+
+
+# Of each type a weapon that adds nothing to GEAR. No shop has others for both hands yet, and there bows and instruments always take both.
+PLAIN = tuple(Weapon('', k) for k in fx.WEAPONS if k not in ('7', '11')) + tuple(Weapon('', k, range=r, both=True) for k, r in (('7', 1.6), ('11', 1.55), ('14', 1.55)))
+BARE = Weapon('', '', range=1)
 LUCK = .925  # damage varies between 85 and 100%
 # How much an effect is worth by whom it reaches. On allies a single target has to be repeated for each of them.
 REACH = {'allies': 1, 'everyone': 1, 'other allies': .9, 'ally': .5, 'other ally': .45, 'random ally': .3, 'self': .25,
@@ -32,11 +49,14 @@ def plain_stats(unit):
 
 
 class Score:
-    def __init__(self, kit):
+    def __init__(self, kit, weapons=None, gear=GEAR, held=None):
+        """weapons: those it can choose from, None: PLAIN. gear: what all other equipment gives. held: how it is equipped, as `equipment` tells it; None: as suits each
+        skill best."""
+        self.weapons, self.gear = weapons or PLAIN, gear
         self.kit, self.unit = kit, kit.unit
         self.base = plain_stats(kit.unit)
         self.level = int(kit.unit[t.MAX_LEVEL])
-        self.sets = self.equipment()
+        self.sets = [(held, self.stats(held))] if held else self.equipment()
         self.idle = self.stats()
         geared = max((stats for _, stats in self.sets), key=lambda s: s[5])
         self.healing = geared[5] / 2 + geared[4] / 10  # healing power
@@ -74,43 +94,60 @@ class Score:
     # ---------- stats ----------
 
     def equipment(self):
-        """Every way to be equipped that matters for its traits: (style, weapon types, armor types). One piece for the head, one for the body, and a
-        shield only beside a single weapon."""
-        can = self.unit[t.EQUIP].split(',')
-        wanted = {need.rpartition(' ')[2] for kind, need, _ in self.kit.stats if kind == 'percent' and need} & set(can)
+        """Every way to be equipped that matters: (style, weapons, armor types). One piece for the head, one for the body, and a shield only beside a single
+        weapon that leaves a hand free."""
+        can = {*self.unit[t.EQUIP].split(','), *self.kit.equips}
+        wanted = {need.rpartition(' ')[2] for kind, need, _ in self.kit.stats if kind == 'percent' and need} & can
         some = lambda kinds: [()] + [(k,) for k in kinds if k in wanted]
         armor = [head + body for head in some(('40', '41')) for body in some(('50', '51', '52', '53'))]
-        arms = [w for w in can if w in fx.WEAPONS]
-        out = [('single', (w,), a + shield) for w in arms or [''] for a in armor for shield in some(('30', '31'))]
+        arms = [w for w in self.weapons if w.kind in can]
+        named = wanted | {w for kind, need, _ in self.kit.stats if kind == 'gear' for w in need[1]}
+        free, both = (self.choice([w for w in arms if w.both == b], named) for b in (False, True))
+        out = [('single', (w,), a + shield) for w in free or [BARE] * (not arms) for a in armor for shield in some(('30', '31'))]
+        out += [('both hands', (w,), a) for w in both for a in armor]
         if self.kit.dual:
-            pairs = [w for w in arms if w in self.kit.dual]
-            out += [('dual', (a, b), c) for a in pairs for b in pairs if a <= b for c in armor]
+            pairs = self.choice([w for w in arms if not w.both and w.kind in self.kit.dual], named)
+            out += [('dual', (a, b), c) for i, a in enumerate(pairs) for b in pairs[i:] if a is not b or a.copies > 1 for c in armor]
         different = {}  # most of them come to the same
         for held in out:
             stats = self.stats(held)
-            different.setdefault((held[0], *stats), (held, stats))
+            different.setdefault((held[0], held[1][0].range, *stats), (held, stats))
         return list(different.values())
+
+    @staticmethod
+    def choice(weapons, named):
+        """The weapons that can be of use: those of which no two others are as good in everything. A type that a trait names is its own matter."""
+        out, as_good = [], lambda a, b: all(x >= y for x, y in zip(a[2:6], b[2:6]))
+        for i, w in enumerate(weapons):
+            others = [o for n, o in enumerate(weapons) if n != i and (o.kind == w.kind or w.kind not in named) and as_good(o, w) and (n < i or not as_good(w, o))]
+            if sum(o.copies for o in others) < 2:
+                out.append(w)
+        return out
 
     def stats(self, held=None):
         """Stats with traits and equipment; without `held` only what the unit has by itself."""
         style, arms, armor = held or ('', (), ())
-        free = style == 'single' and not {'30', '31'} & set(armor)
+        kinds = {w.kind for w in arms if w.kind}
+        alone = style in ('single', 'both hands') and not {'30', '31'} & set(armor)  # no shield and no second weapon
+        meets = {'free hand': alone and style == 'single', 'no shield': alone, 'single': style in ('single', 'both hands'), 'dual': style == 'dual'}
         total, flat, worn = [0] * 6, [0] * 6, [0] * 6
         for kind, need, values in self.kit.stats:
             if kind == 'gear':
                 how, wanted = need
-                if (free if how == 'free hand' else how == style) and (not wanted or set(wanted) & set(arms)):
+                if meets[how] and (not wanted or set(wanted) & kinds):
                     worn = [a + b for a, b in zip(worn, values)]
                 continue
             if need:
                 two, _, piece = need.rpartition(' ')
-                if two and not free or not (piece in arms or piece in armor or piece == '0' and arms or piece == '60' and held):
+                if two and not alone or not (piece in kinds or piece in armor or piece == '0' and kinds or piece == '60' and held):
                     continue
             if kind == 'percent':
                 total = [a + b for a, b in zip(total, values)]
             else:
                 flat = [a + b for a, b in zip(flat, values)]
-        return [b * (1 + min(400, p) / 100) + f + (g * (1 + min(300, w) / 100) if held else 0) for b, p, f, w, g in zip(self.base, total, flat, worn, GEAR)]
+        # Each of two weapons strikes without the ATK of the other one, so the middle of both counts. Their MAG and SPR add up.
+        gear = [g + more for g, more in zip(self.gear, (0, 0, sum(w.atk for w in arms) / max(1, len(arms)), 0, sum(w.mag for w in arms), sum(w.spr for w in arms)))]
+        return [b * (1 + min(400, p) / 100) + f + (g * (1 + min(300, w) / 100) if held else 0) for b, p, f, w, g in zip(self.base, total, flat, worn, gear)]
 
     # ---------- time ----------
 
@@ -146,27 +183,27 @@ class Score:
 
     # ---------- damage ----------
 
-    def hit(self, hit, stats, sid, elements=()):
-        """Damage of one Hit, without chain, killers, or weakness."""
+    def hit(self, hit, stats, sid, weapon=1):
+        """Damage of one Hit, without chain, killers, or weakness. weapon: what the range of the weapon does to what is physical."""
         more = sum(b[1] for b in self.kit.boosts if b[0] == 'skills' and (sid in b[2] or b[3] == {'physical': '1', 'magic': '2', 'hybrid': '3'}.get(hit.kind)))
         total = 0
         for stat, power in hit.power.items():
             value = min(stats[1] * hit.of_mp[0], hit.of_mp[1]) if stat == 'mp' else stats[INDEX[stat]]
             power += (more if hit.kind != 'hybrid' else more / 2) + hit.ramp[0] * hit.ramp[1]
-            total += power / 100 * value * value / DEFENCE
+            total += power / 100 * value * value / DEFENCE * (weapon if hit.kind == 'physical' or hit.kind == 'hybrid' and stat != 'mag' else 1)
         total *= (1 + self.level / 100) * LUCK / (1 - min(hit.ignore, 99) / 100) * hit.chance
         return total * (1 + sum(b[1] for b in self.kit.boosts if b[0] == 'jump' and hit.jump or b[0] == 'evocation' and hit.kind == 'evocation') / 100)
 
-    def attack(self, command, held, stats):
-        """What one use of a command deals, with two weapons twice where that works: (damage, {element: its part})."""
+    def attack(self, command, held, stats, alone=True):
+        """What one use of a command deals, with two weapons twice where that works: (damage, {element: its part}). alone: not cast together with others."""
         burst = command.use.src == 'burst'
         total, parts = 0, Counter()
         more = 1 + sum(b[1] for b in self.kit.boosts if b[0] == 'burst') / 100 if burst else 1
         for hit, target, use, elements in command.hits:
             if target not in fx.FOES and target != 'everyone':
                 continue
-            d = self.hit(hit, stats, command.use.key) * use.chance * more
-            if held[0] == 'dual' and not burst and hit.kind in ('physical', 'hybrid'):
+            d = self.hit(hit, stats, command.use.key, held[1][0].range) * use.chance * more
+            if held[0] == 'dual' and alone and not burst and hit.kind in ('physical', 'hybrid'):
                 d *= 2
             total += d
             for i in elements:
@@ -183,7 +220,7 @@ class Score:
             if damage <= 0:
                 continue
             # Skills cast together strike once each, also with two weapons.
-            once, parts_once = max((self.attack(c, h, stats) for h, stats in self.sets if h[0] == 'single'), key=lambda x: x[0])
+            once, parts_once = max((self.attack(c, h, stats, alone=False) for h, stats in self.sets), key=lambda x: x[0])
             kinds = Counter()
             for h, _, use, _ in c.hits:
                 kinds[h.kind] += sum(h.power.values()) * use.chance
@@ -193,7 +230,8 @@ class Score:
             start = power / (power + sum(h.ramp[0] * h.ramp[1] for h, *_ in c.hits))  # how much of its full strength the first use has
             twice = 2 if held[0] == 'dual' and c.use.src != 'burst' and kinds.most_common(1)[0][0] in ('physical', 'hybrid') else 1
             fades = next((h.of_mp for h, *_ in c.hits if h.of_mp), ())
-            out.append({'damage': damage, 'fades': fades, 'grows': (start, waits), 'use': replace(c.use, first=c.use.first + waits), 'kind': kinds.most_common(1)[0][0], 'school': c.school,
+            ranged = {'physical': 1, 'hybrid': .5}.get(kinds.most_common(1)[0][0], 0)  # how much of it the range of the weapon changes
+            out.append({'damage': damage, 'weapon': 1 + ranged * (held[1][0].range - 1), 'fades': fades, 'grows': (start, waits), 'use': replace(c.use, first=c.use.first + waits), 'kind': kinds.most_common(1)[0][0], 'school': c.school,
                         'to': 'enemies' if all(x in ('enemies', 'everyone') for x in targets) else 'random enemy' if set(targets) == {'random enemy'} else 'enemy', 'elements': parts, 'count': twice, 'once': (once, parts_once),
                         'run': self.run(c.frames[''][1]) if '' in c.frames else 0,  # nobody can chain what comes at random
                         'one': all(len(frames) == 1 for _, frames in c.frames.values()) and all(h.times == 1 for h, *_ in c.hits),
@@ -224,7 +262,7 @@ class Score:
     def sustained(self, attacks):
         """Average damage of a turn over the fight: limit bursts when the gauge is full, else the best mix of two skills, and normal attacks in the
         turns that are left. A mix is a point (x uses, y uses) under the limits of turns, MP and uses; the best one is a corner of that area."""
-        basic = max(stats[2] ** 2 / DEFENCE * (1 + self.level / 100) * LUCK * (2 if h[0] == 'dual' else 1) for h, stats in self.sets)
+        basic = max(stats[2] ** 2 / DEFENCE * (1 + self.level / 100) * LUCK * h[1][0].range * (2 if h[0] == 'dual' else 1) for h, stats in self.sets)
         basic *= max((b[1] for b in self.kit.boosts if b[0] == 'basic'), default=1)
         purse = self.idle[1] + self.auto_mp * (TURNS - 1)
         options = [('', 0, 0, 1, 0)]  # skill, damage beyond normal attacks, MP, turns, uses
@@ -275,7 +313,7 @@ class Score:
     def late(self):
         """Whether the files hold the numbers the unit got years after its release. ReVision gives units their early numbers when it brings them."""
         boost = max([b[1] for b in self.kit.boosts if b[0] == 'skills'] + [v for d, v, *_ in self.kit.facts if d == 'boost_skill'], default=0)
-        return boost >= LATE or any(a['damage'] >= LATE_DAMAGE for a in self.attacks()) or any(sum(h.power.values()) + h.ramp[0] * h.ramp[1] >= LATE for c in self.kit.commands.values() for h, *_ in c.hits)
+        return boost >= LATE or any(a['damage'] >= LATE_DAMAGE * a['weapon'] for a in self.attacks()) or any(sum(h.power.values()) + h.ramp[0] * h.ramp[1] >= LATE for c in self.kit.commands.values() for h, *_ in c.hits)
 
     # ---------- dimensions ----------
 

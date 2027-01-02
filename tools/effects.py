@@ -1094,19 +1094,26 @@ def _(e):
                [('last_stand', abs(e[2]), 0)] if e[5] == 0 and ids[0] in ('1', '3') else [])
 
 
+def with_one_weapon(both):
+    """(in words, as score.py takes it): a trait for one weapon and no shield. both: also when the weapon takes both hands."""
+    return ('with one weapon and no shield', 'no shield') if both else ('with a weapon in one hand and nothing in the other', 'free hand')
+
+
 @on(True, '13', '70')
 def _(e):
+    words, how = with_one_weapon(e[3] > 0)
     stat = 'ATK' if e.kind == '13' else 'MAG'
-    out = Out(f"doublehand: {stat} of equipment +{tidy(e[1])}%{f', accuracy +{tidy(e[2])}%' if e[2] > 0 else ''} with one weapon and no shield", [(f'doublehand_{stat.lower()}', e[1], 0)])
-    out.stats = [('gear', ('free hand', []), [0, 0, e[1] if stat == 'ATK' else 0, 0, e[1] if stat == 'MAG' else 0, 0])]
+    out = Out(f"doublehand: {stat} of equipment +{tidy(e[1])}%{f', accuracy +{tidy(e[2])}%' if e[2] > 0 else ''} {words}", [(f'doublehand_{stat.lower()}', e[1], 0)])
+    out.stats = [('gear', (how, []), [0, 0, e[1] if stat == 'ATK' else 0, 0, e[1] if stat == 'MAG' else 0, 0])]
     return out
 
 
 @on(True, '10003')
 def _(e):
     v = [e[1], e[2], e[3], e[5], e[4], e[6]]
-    out = Out(f'doublehand: {grouped(v, SIX)} of equipment with one weapon and no shield', [(f'doublehand_{n}', x, 0) for n, x in (('atk', v[2]), ('mag', v[4])) if x > 0])
-    out.stats = [('gear', ('free hand', []), v)]
+    words, how = with_one_weapon(e[7] > 0)
+    out = Out(f'doublehand: {grouped(v, SIX)} of equipment {words}', [(f'doublehand_{n}', x, 0) for n, x in (('atk', v[2]), ('mag', v[4])) if x > 0])
+    out.stats = [('gear', (how, []), v)]
     return out
 
 
@@ -1132,7 +1139,9 @@ def _(e):
 
 @on(True, '5')
 def _(e):
-    return Out(f'can equip {weapons(p for p in e.params if num(p))}')
+    out = Out(f'can equip {weapons(p for p in e.params if num(p))}')
+    out.equips = [p for p in e.params if num(p)]
+    return out
 
 
 @on(True, '11', '105')

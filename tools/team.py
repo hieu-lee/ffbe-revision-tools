@@ -20,11 +20,13 @@ from pathlib import Path
 
 import effects as fx
 import tables as t
-from score import CRYSTALS, LUCK
+from score import CRYSTALS, LUCK, SPARK
 
 ROOT = Path(__file__).parent.parent
 TURNS = 10
 TEAMS = 106  # two for each boss
+TRIALS = 6, 12  # teams that try all builds of a unit, and then those that were near the best
+NEAR = .06  # what that means, in ln of the power
 ROUNDS = 3  # until the danger of the bosses and the usual plans fit each other
 PARTS = ('damage', 'support', 'defence', 'healing', 'control')
 STATS = ('atk', 'def', 'mag', 'spr')
@@ -120,7 +122,7 @@ def kit(score, tables):
         use = replace(use, first=use.first - a['grows'][1])  # the weaker uses before it is at full strength count as well
         skills.append([use, by.get((use.key, use.route), (0, ()))[1], hit, f"{use.name}{' x%d' % a['times'] if a['times'] > 1 else ''}", turns(use, 1)])
     skills += [[use, effects, None, use.name, turns(use)] for at, (use, effects) in by.items() if at not in struck]
-    basic = max(s[2] ** 2 / 100 * (1 + score.level / 100) * LUCK * (2 if h[0] == 'dual' else 1) for h, s in score.sets)
+    basic = max(s[2] ** 2 / 100 * (1 + score.level / 100) * LUCK * h[1][0].range * (2 if h[0] == 'dual' else 1) for h, s in score.sets)
     basic *= max((b[1] for b in k.boosts if b[0] == 'basic'), default=1)
     best = max((s for _, s in score.sets), key=lambda s: s[2] + s[4])
     return {'hp': round(score.idle[0]), 'mp': round(score.idle[1]), 'regen': round(score.auto_mp, 1), 'def': round(score.idle[3] + 60), 'spr': round(score.idle[5] + 60), 'basic': round(basic),
@@ -129,7 +131,8 @@ def kit(score, tables):
                                      for u, effects, hit, n, turns_ in skills if (effects or hit) and usable(u)]}
 
 
-# ---------- chains: a hit of another unit within 20 frames adds 10%, on the same frame 30% more, 20% for each shared element, up to 300% ----------
+# ---------- chains: a hit of another unit within 20 frames adds 10%, at the same moment 30% more, 20% for each shared element, up to 300%. One of the same unit
+# only keeps the chain going, a rule of ReVision ----------
 
 @lru_cache(None)
 def meetings(a, b, shared):
@@ -139,7 +142,10 @@ def meetings(a, b, shared):
     for start in starts:
         bonus, last, sums = 0, None, [0, 0]
         for frame, who in sorted([(x, 0) for x in a] + [(x + start, 1) for x in b]):
-            bonus = bonus + 10 + 30 * (frame == last[0]) + 20 * shared if last and last[1] != who and frame - last[0] <= 20 else 0
+            if not last or frame - last[0] > SPARK:
+                bonus = 0
+            elif last[1] != who:
+                bonus += 10 + 30 * (frame - last[0] <= 1) + 20 * shared  # one frame off is the same moment
             last = frame, who
             sums[who] += min(bonus, 300) / 100
         out[sums[0] / len(a), sums[1] / len(b), min(bonus, 300) / 100] = 1
@@ -156,13 +162,19 @@ def pair(a, b, shared, more_a, more_b):
     return found
 
 
+@lru_cache(None)
+def at_the_end(frames):
+    """The part of an attack that gets the bonus of a chain when its first hit meets the end: until the first gap that is too long."""
+    return next((n for n in range(1, len(frames)) if frames[n] - frames[n - 1] > SPARK), len(frames)) / len(frames)
+
+
 def link(one, two, others):
-    """(the damage that chaining adds to a turn when these two attacks (frames, elements, damage) make the chain and the others put their first hit on its
-    end, the bonus there)."""
+    """(the damage that chaining adds to a turn when these two attacks (frames, elements, damage) make the chain and the others strike at its end, the
+    bonus there)."""
     (f1, e1, d1), (f2, e2, d2) = one, two
     weight = max(d1, d2, 1)
     x, y, end = pair(f1, f2, len(e1 & e2), round(d1 / weight, 1), round(d2 / weight, 1))
-    return d1 * x + d2 * y + sum([d * (end + .1) / len(f) for f, _, d in others]), end
+    return d1 * x + d2 * y + sum([d * (end + .1) * at_the_end(f) for f, _, d in others]), end
 
 
 # ---------- a team against a boss ----------
@@ -316,7 +328,7 @@ class Team:
         if not hit or not hit['f']:
             return 0
         frames, elements, d = new = strike(unit, hit, self.boss)
-        finishes = max(x + d * (end + .1) / len(frames) for x, end in self.links)
+        finishes = max(x + d * (end + .1) * at_the_end(frames) for x, end in self.links)
         makes = max(link(new, x, self.strikes[:i] + self.strikes[i + 1:])[0] for i, x in enumerate(self.strikes))
         return max(0, d * pair(frames, frames, len(elements), 1, 1)[0], finishes - self.chain, makes - self.chain)
 
@@ -528,8 +540,9 @@ def first(values, uses):
 
 # ---------- the best ten turns ----------
 
-def best_plan(team, unit):
-    """({skill: uses}, ln power, the unit beside the team): one use after another, each time the one that helps most, then a second look at each."""
+def best_plan(team, unit, again=True):
+    """({skill: uses}, ln power, the unit beside the team): one use after another, each time the one that helps most, then a second look at each. again:
+    with that second look; without it is good enough to compare builds."""
     skills, one = unit['skills'], Beside(team, unit)
     value = lambda plan: power(team, one, plan)
     fits = lambda i, plan, left, mp: plan.get(i, 0) < skills[i]['uses'] and skills[i]['mp'] <= mp + 1e-9 and skills[i]['turns'] <= left + 1e-9
@@ -552,7 +565,7 @@ def best_plan(team, unit):
         plan[i] = plan.get(i, 0) + 1
         left -= skills[i]['turns']
         mp -= skills[i]['mp']
-    for i in list(plan):
+    for i in list(plan) if again else ():
         for j in range(len(skills)):
             if i == j or i not in plan:
                 continue
@@ -598,7 +611,7 @@ def _at(value, path):
     return value
 
 
-def settle(units, bosses, healers, others, each=map):
+def settle(units, bosses, healers, others, each=map, rounds=ROUNDS):
     """{id: what the unit usually does}. Gives each boss its `strength` too: what the units do depends on the danger, and the other way round."""
     average = usual(bosses)
     middle = {'hp': 1, 'def': 1, 'spr': 1}
@@ -609,7 +622,7 @@ def settle(units, bosses, healers, others, each=map):
     dummy = {**middle, 'free': [], 'basic': 0, 'base': [.57, .7, .6, .7], 'skills': [{'n': '', 'mp': 0, 'uses': TURNS, 'turns': 1, 'fx': [], 'hit': {'d': hit['d'] * .6, 'p': .6, 'e': {}, 'f': [50, 58, 66, 74, 82]}}]}
     alone = Team([dummy] * 5, [{0: TURNS}] * 3 + [{}] * 2, average)
     tries, plans = [six[:5] for six in deal(healers, others, 25, 3)], None
-    for _ in range(ROUNDS):
+    for _ in range(rounds):
         before, plans = plans, {i: best_plan(alone, units[i])[0] for i in units}
         if plans == before:
             break
@@ -644,19 +657,31 @@ def helpers():
         yield map
     else:
         with ProcessPoolExecutor(jobs) as pool:
-            yield pool.map
+            yield partial(pool.map, chunksize=3 if jobs == 2 else 1)  # each chunk takes all units along, but many processes need many chunks
 
 
-def fight(units, plans, healers, match):
-    """[(unit, ln of the power with it / without it, [what each part of it brings], {skill: uses})] for a team of six and a boss."""
+def beside(units, plans, healers, match):
+    """[(unit, the five it joins, ln of their power without it)] for a team of six and a boss."""
     six, boss = match
-    out, cache = [], {}
-    for i, unit in units.items():
+    cache = {}
+    for i in units:
         five = tuple([x for x in six[i in healers:] if x != i][:5])  # a healer takes the place of the healer
         if five not in cache:
             team = Team([units[x] for x in five], [plans[x] for x in five], boss)
             cache[five] = team, power(team)
-        team, without = cache[five]
+        yield i, *cache[five]
+
+
+def try_builds(builds, units, plans, healers, match):
+    """{unit: [ln of the power with each of these builds / without the unit]}. builds: {unit: {number: build}}"""
+    return {i: {n: best_plan(team, b, again=False)[1] - without for n, b in builds[i].items()} for i, team, without in beside(units, plans, healers, match) if i in builds}
+
+
+def fight(units, plans, healers, match):
+    """[(unit, ln of the power with it / without it, [what each part of it brings], {skill: uses})] for a team of six and a boss."""
+    out = []
+    for i, team, without in beside(units, plans, healers, match):
+        unit = units[i]
         plan, v, one = best_plan(team, unit)
         p = lambda only: power(team, one, plan, only)
         has, none = {'damage', 'defence', *(part(*key) for key in brought(one.pieces, plan))}, p(())
@@ -669,23 +694,53 @@ def fight(units, plans, healers, match):
     return out
 
 
+def best_builds(units, bosses, plans, healers, matches, each):
+    """{id: {number of a build: ln of what it makes of the power, compared with the build that helps a team most}}, that one first. All are tried with a few
+    teams, and those near the best with some more."""
+    firsts, out = {i: b[0] for i, b in units.items()}, {i: {0: 0} for i in units}
+    left, sums = {i: dict(enumerate(b)) for i, b in units.items() if len(b) > 1}, collections.Counter()
+    fresh, asked = list(matches), 0
+    for count in TRIALS:
+        some = fresh[::max(1, len(fresh) // count)][:count]  # of all parts of the story
+        fresh, asked = [match for match in fresh if match not in some] or some, asked + len(some)
+        for told in each(partial(try_builds, left, firsts, plans, healers), some):
+            for i, values in told.items():
+                for n, v in values.items():
+                    sums[i, n] += v
+        for i, b in list(left.items()):
+            top = max(b, key=lambda n: sums[i, n])
+            dropped = {n: v - out[i][top] for n, v in out[i].items() if n not in b}  # they were compared with the best of the first teams
+            out[i] = dict(sorted({**{n: (sums[i, n] - sums[i, top]) / asked for n in b}, **dropped}.items(), key=lambda x: -x[1]))
+            left[i] = {n: x for n, x in b.items() if out[i][n] >= -NEAR}
+            if len(left[i]) < 2:
+                del left[i]
+    return out
+
+
 def worth(units, bosses, seed=7, teams=TEAMS):
-    """{id: {'v': ln of the power with the unit / without it, 'parts': [..], 'does': [[skill, uses], ..]}}"""
+    """{id: {'v': ln of the power with the unit / without it, 'parts': [..], 'does': [[skill, uses], ..], 'build': [how it holds its weapons, materia, ..],
+    'others': [[about how much less a team gets from another build, in percent, *that build], ..]}} for {id: [its builds]}."""
     bosses, units = [dict(b) for b in bosses], dict(sorted(units.items()))
-    healers = [i for i in units if units[i].get('healer')]
+    healers = [i for i in units if units[i][0].get('healer')]
     others = [i for i in units if i not in healers]
     out = {i: {'v': 0, 'parts': [0] * 5, 'does': collections.Counter()} for i in units}
+    told = lambda build: [build['held'], *build['materia']]
     with helpers() as each:
-        plans = settle(units, bosses, healers, others, each)
+        chosen = {i: b[0] for i, b in units.items()}
+        plans = settle(chosen, bosses, healers, others, each, rounds=1)  # near enough to compare builds
         matches = [(six, bosses[n % len(bosses)]) for n, six in enumerate(deal(healers, others, teams, seed))]
-        fights = list(each(partial(fight, units, plans, healers), matches))
-    for i, v, parts, does in (x for told in fights for x in told):
+        numbers = best_builds(units, bosses, plans, healers, matches, each)
+        chosen = {i: b[next(iter(numbers[i]))] for i, b in units.items()}
+        plans = settle(chosen, bosses, healers, others, each)
+        fights = list(each(partial(fight, chosen, plans, healers), matches))
+    for i, v, parts, does in (x for some in fights for x in some):
         one = out[i]
         one['v'] += v / teams
         one['parts'] = [a + b / teams for a, b in zip(one['parts'], parts)]
         for name, uses in does.items():
             one['does'][name] += uses / teams
-    return {i: {'v': round(x['v'], 4), 'parts': [round(p, 3) for p in x['parts']], 'does': [[n, round(u, 1)] for n, u in x['does'].most_common(4) if u >= .5]} for i, x in out.items()}
+    return {i: {'v': round(x['v'], 4), 'parts': [round(p, 3) for p in x['parts']], 'does': [[n, round(u, 1)] for n, u in x['does'].most_common(4) if u >= .5],
+                'build': told(chosen[i]), 'others': [[-percent(behind), *told(units[i][n])] for n, behind in numbers[i].items() if units[i][n] is not chosen[i]]} for i, x in out.items()}
 
 
 # ---------- kept in data/worth.json ----------

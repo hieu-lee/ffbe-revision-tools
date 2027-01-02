@@ -11,7 +11,7 @@ Every unit of [FFBE ReVision](https://jeu.ffberevival.fr/?lang=en), the online f
 
 Ranked are the units that are out, in the highest form they have today, and on request the units of the next two months in the form they come out with. The window moves by itself, and an awakening counts once it is out.
 
-The overall place tells how much stronger a team gets with a unit: each joins many teams of other ranked units against real bosses, and its worth is split into damage, support, defence, healing and control.
+The overall place tells how much stronger a team gets with a unit: each joins many teams of other ranked units against real bosses, with the build that helps most, and its worth is split into damage, support, defence, healing and control.
 
 How ranks, uptime and damage are calculated is told on the page [How it works](https://hieu-lee.github.io/ffbe-revision-tools/#/about).
 
@@ -51,6 +51,7 @@ Plain HTML, CSS and JavaScript in `docs/`, without dependencies or a build step 
 | `tools/score.py`, `tools/dims.py` | uptime, damage, and one best value for each dimension |
 | `tools/units.py` | writes `docs/data/units/` and `data/kits.json`, the same for the calculation of teams |
 | `tools/bosses.py` | made `data/bosses.json`, small profiles of 53 bosses, from battle tables that are not in this repository |
+| `tools/builds.py` | the builds that are worth a look for a unit: one weapon, one for both hands or two, with weapons from the shops of Season 1 and materia from the trust rewards of the units that are out when the files are read, and its own trust reward when that is a weapon or a trait |
 | `tools/team.py` | how much stronger a team gets with a unit; the result is kept in `data/worth.json` and made anew, in about half a minute, when a unit comes or changes |
 | `tools/web.py`, `tools/update.py` | the public pages and the update job; state in `data/` |
 | `tools/build.py` | ranks, highlights and lists: `docs/data/*.json` |

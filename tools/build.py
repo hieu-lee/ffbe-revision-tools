@@ -16,7 +16,7 @@ from effects import STATES
 
 ROOT = Path(__file__).parent.parent
 NEAR = 2  # the ranking with planned units looks so many months ahead
-NOTES = {('20100010', 5): 'His Full Break is the same skill as Vaan\'s, 30% on all four stats for three turns, so he stands near him. None of his 6★ skills counts yet.'}  # (unit, stars): what its page says about its place
+NOTES = {('20100010', 5): 'His Full Break is the same skill as Vaan\'s, 30% on all four stats for three turns. He stands above Vaan as he deals more damage himself. None of his 6★ skills counts yet.'}  # (unit, stars): what its page says about its place
 WORTH = ROOT / 'data/worth.json'
 TARGET = {'self': 'itself', 'ally': 'one ally', 'other ally': 'another ally', 'allies': 'all allies', 'other allies': 'all other allies', 'everyone': 'everyone',
           'enemy': 'one enemy', 'enemies': 'all enemies', 'random enemy': 'enemies at random', 'random ally': 'a random ally'}
@@ -298,7 +298,7 @@ def site(units, status, history, tables, worth):
             if i in place_all:
                 whole, total = team.percent(worth[i]['v']), sum(worth[i]['parts'])
                 each = whole / total if abs(total) > .05 else 100  # near zero the parts are percents by themselves
-                row |= {'placeAll': place_all[i], 'tieAll': list(place_all.values()).count(place_all[i]), 'worth': whole, 'does': worth[i]['does'],
+                row |= {'placeAll': place_all[i], 'tieAll': list(place_all.values()).count(place_all[i]), 'worth': whole, 'does': worth[i]['does'], 'build': worth[i]['build'], 'others': [f"{', '.join(build)}: {f'about {less}% less' if less else 'about the same'}" for less, *build in worth[i]['others']],
                         'parts': [round(each * x) for x in worth[i]['parts']]}
                 if (i, top) in NOTES:
                     row['note'] = NOTES[i, top]

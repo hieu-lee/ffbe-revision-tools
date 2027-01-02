@@ -32,6 +32,8 @@ export default async function ({ rest, query }) {
       h('p', null, h('a', { href: `#/compare?u=${row.id}` }, 'Compare with others')))),
     warnings(row),
     row.placeAll && h('section', null, h('h2', null, `Makes a team ${Math.abs(row.worth)}% ${row.worth < 0 ? 'weaker than a plain unit would' : 'stronger'}`), parts(row),
+      h('p', null, h('b', null, 'Build: '), row.build.join(', '), '. Of the builds tried, this one helps a team most.'),
+      row.others.length > 0 && h('ul', { class: 'text' }, row.others.map(x => h('li', null, x))),
       h('p', null, 'What it does most in ten turns: ', row.does.map(([name, n], i) => [i > 0 && ', ', h('b', null, name), ` ${n}×`]), '. ', row.note, ' ', h('a', { href: '#/about' }, 'How this is found'))),
     row.hl?.length > 0 && h('section', { class: 'highlights' }, h('h2', null, 'Highlights'), row.top?.length > 0 && bestRanks(row, index.dims, 8), lines(row.hl)),
     forms.length > 1 && h('section', null, h('h2', null, 'Form'), choice('Form', forms.map(f => [String(f.s), `${f.s}★ ${f.s === row.max ? (row.st === 'now' ? 'today' : 'at release') : dates[f.s] ? `from ${day(dates[f.s])}` : 'no date yet'}`]),

@@ -117,6 +117,8 @@ test('get_unit is short unless asked for everything', async () => {
   const short = await call('get_unit', { unit: 'Vaan' }), full = await call('get_unit', { unit: 'Vaan', detail: 'full' });
   assert.ok(JSON.stringify(short).length < 2000 && !short.skills);
   assert.ok(short.ranks.break_def.startsWith('#'));
+  assert.equal(short.build, index.units.find(u => u.n === 'Vaan').build.join(', '));
+  assert.deepEqual(short.other_builds, index.units.find(u => u.n === 'Vaan').others);
   assert.ok(full.skills.some(s => s.startsWith('Full Break (5★ level 80) 14 MP: one enemy: ')));
   assert.match(full.stats.hp, /^\d+\+900 pots$/);
   assert.equal((await call('get_unit', { unit: 'Duane', detail: 'full' })).resists.dark, '50%');

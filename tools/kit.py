@@ -1,4 +1,5 @@
 """Everything a unit can do in one of its forms: its skills in words, and each fact with the way it comes into play."""
+from copy import copy
 from dataclasses import dataclass, field, replace
 
 import effects as fx
@@ -77,11 +78,22 @@ class Kit:
         self.sings = {}  # {command: turns of its song, in which the unit cannot act}
         self.covered = {}  # {command: percent less damage for what it takes in the place of others}
         self.casts = []  # multicasts: {times, schools, skills, never, turns, use, always}
-        self.stats, self.boosts, self.dual = [], [], []
+        self.stats, self.boosts, self.dual, self.equips = [], [], [], []  # equips: types of equipment beside those of the unit
         self.unknown = set()
         self.burst = self.unit[t.BURST]
         self.skills = [s for s in (self.root(*x) for x in self.learned()) if s]
         self.burst_skill = self.root(self.burst, 0, 'burst')
+
+    def copy(self, skills=()):
+        """The same kit, to be changed without a trace in this one, with more skills [(id, table)] from materia."""
+        new = copy(self)
+        for name in ('facts', 'stats', 'boosts', 'dual', 'equips'):
+            setattr(new, name, list(getattr(self, name)))
+        new.commands = {k: replace(c, hits=list(c.hits), frames=dict(c.frames)) for k, c in self.commands.items()}
+        new.casts, new.sings, new.covered, new.walked = [dict(c) for c in self.casts], dict(self.sings), dict(self.covered), set(self.walked)
+        for skill, kind in skills:
+            new.root(skill, 0, kind)
+        return new
 
     def learned(self):
         """[(skill, level, table)] this form knows at its highest level, in the order it learns them."""
@@ -216,6 +228,7 @@ class Kit:
             self.facts.append((dimension, value, turns, *(target or [e.target]), use))
         self.stats += getattr(out, 'stats', [])
         self.dual += getattr(out, 'dual', [])
+        self.equips += getattr(out, 'equips', [])
         if hasattr(out, 'boost'):
             self.boosts.append(out.boost)
         if out.sings:
